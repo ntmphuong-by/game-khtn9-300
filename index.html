@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHTN 9 - Thử Tài Giáng Sinh (300 Câu)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root { --red: #d42426; --green: #165b33; --gold: #f8b229; --snow: #fff; }
+        body { margin: 0; font-family: 'Nunito', sans-serif; background: url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?q=80&w=2069&auto=format&fit=crop') no-repeat center/cover fixed; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+        .snowflake { position: fixed; top: -10px; color: #fff; animation: fall linear infinite; z-index: 1; }
+        @keyframes fall { to { transform: translateY(105vh); } }
+        .container { background: rgba(255, 255, 255, 0.96); width: 90%; max-width: 900px; border-radius: 20px; padding: 25px; border: 4px solid var(--red); box-shadow: 0 10px 40px rgba(0,0,0,0.6); position: relative; z-index: 10; text-align: center; }
+        h1 { font-family: 'Mountains of Christmas', cursive; color: var(--red); font-size: 2.5rem; text-shadow: 1px 1px var(--gold); margin: 0 0 15px 0; }
+        .stats { display: flex; justify-content: space-between; background: #e8f5e9; padding: 10px 20px; border-radius: 10px; font-weight: bold; color: var(--green); margin-bottom: 20px; }
+        .question-box { font-size: 1.25rem; font-weight: 700; margin-bottom: 25px; min-height: 60px; color: #333; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { background: #fff; border: 2px solid var(--green); padding: 15px; border-radius: 10px; cursor: pointer; font-size: 1rem; color: var(--green); transition: 0.2s; font-weight: 600; }
+        .option-btn:hover:not(:disabled) { background: var(--green); color: #fff; }
+        .option-btn.correct { background: var(--green); color: #fff; border-color: var(--green); }
+        .option-btn.wrong { background: var(--red); color: #fff; border-color: var(--red); }
+        .explanation { display: none; background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: left; border-left: 5px solid #ffeeba; }
+        .btn-next { background: var(--red); color: white; border: none; padding: 12px 30px; font-size: 1.2rem; border-radius: 50px; cursor: pointer; font-family: 'Mountains of Christmas', cursive; margin-top: 20px; display: none; }
+        .btn-next:hover { background: #b30000; }
+        .start-screen, .end-screen { display: flex; flex-direction: column; align-items: center; }
+        .game-screen, .end-screen { display: none; }
+        @media(max-width:600px){ .options-grid{grid-template-columns: 1fr;} }
+    </style>
+</head>
+<body>
+    <div id="snow-container"></div>
+    <div class="container">
+        <div id="start-screen" class="start-screen">
+            <h1>🎄 KHTN 9 - Giáng Sinh 🎅</h1>
+            <p>Tổng hợp 300 câu hỏi Vật Lý & Hóa Học (Kết Nối Tri Thức)</p>
+            <button class="btn-next" style="display:inline-block" onclick="startGame()">Bắt Đầu</button>
+        </div>
+
+        <div id="game-screen" class="game-screen">
+            <div class="stats">
+                <span id="score">Điểm: 0</span>
+                <span id="progress">Câu: 1/300</span>
+            </div>
+            <div class="question-box" id="question"></div>
+            <div class="options-grid" id="options"></div>
+            <div class="explanation" id="explanation"></div>
+            <button class="btn-next" id="next-btn" onclick="nextQuestion()">Câu Tiếp Theo ➡️</button>
+        </div>
+        
+        <div id="end-screen" class="end-screen">
+            <h1>Kết Thúc! 🎁</h1>
+            <p id="final-score"></p>
+            <button class="btn-next" style="display:inline-block" onclick="location.reload()">Chơi Lại</button>
+        </div>
+    </div>
+    
+    <audio id="bg-music" loop src="https://assets.mixkit.co/music/preview/mixkit-christmas-village-1647.mp3"></audio>
+
+<script>
+    // ======================================================
+    // DỮ LIỆU CÂU HỎI (PART 1: 1 - 50)
+    // PHẦN VẬT LÝ: NĂNG LƯỢNG CƠ HỌC & ÁNH SÁNG
+    // ======================================================
+    let questionData = [
+        // --- CHƯƠNG 1: NĂNG LƯỢNG CƠ HỌC ---
+        { q: "Động năng của một vật là năng lượng vật có được do đâu?", o: ["Do vật đứng yên", "Do vật chuyển động", "Do vật ở trên cao", "Do vật bị biến dạng"], c: 1, e: "Động năng là năng lượng vật có được do chuyển động. Công thức: $W_đ = 0.5mv^2$." },
+        { q: "Biểu thức tính động năng là gì?", o: ["$W_đ = mv^2$", "$W_đ = \\frac{1}{2}mv$", "$W_đ = \\frac{1}{2}mv^2$", "$W_đ = mgh$"], c: 2, e: "Động năng tỉ lệ thuận với khối lượng và bình phương tốc độ." },
+        { q: "Thế năng trọng trường phụ thuộc vào yếu tố nào?", o: ["Vận tốc và khối lượng", "Khối lượng và độ cao", "Vận tốc và độ cao", "Hình dạng vật"], c: 1, e: "Thế năng trọng trường $W_t = P.h = mgh$, phụ thuộc vào khối lượng (m) và độ cao (h) so với mốc." },
+        { q: "Cơ năng của một vật bằng:", o: ["Tổng động năng và thế năng", "Hiệu động năng và thế năng", "Tích động năng và thế năng", "Thương động năng và thế năng"], c: 0, e: "Cơ năng = Động năng + Thế năng." },
+        { q: "Đơn vị của cơ năng là gì?", o: ["Newton (N)", "Watt (W)", "Joule (J)", "Kilogram (kg)"], c: 2, e: "Cơ năng là một dạng năng lượng nên có đơn vị là Joule (J)." },
+        { q: "Một vật rơi tự do (bỏ qua ma sát), đại lượng nào được bảo toàn?", o: ["Động năng", "Thế năng", "Cơ năng", "Vận tốc"], c: 2, e: "Khi bỏ qua ma sát, cơ năng của vật được bảo toàn (chỉ có sự chuyển hóa giữa động năng và thế năng)." },
+        { q: "Khi ném một vật từ dưới lên cao, sự chuyển hóa năng lượng là:", o: ["Động năng sang thế năng", "Thế năng sang động năng", "Nhiệt năng sang cơ năng", "Không có sự chuyển hóa"], c: 0, e: "Khi lên cao, tốc độ giảm (động năng giảm), độ cao tăng (thế năng tăng) => Động năng chuyển hóa thành thế năng." },
+        { q: "Vật có khối lượng 1kg chuyển động với tốc độ 2m/s. Động năng là:", o: ["1 J", "2 J", "4 J", "0.5 J"], c: 1, e: "$W_đ = \\frac{1}{2}mv^2 = 0.5 \\times 1 \\times 2^2 = 2$ J." },
+        { q: "Thế năng của vật lớn nhất khi vật ở vị trí nào trong quá trình rơi?", o: ["Ngay khi bắt đầu rơi", "Khi chạm đất", "Ở giữa quãng đường", "Bất kỳ vị trí nào"], c: 0, e: "Ngay khi bắt đầu rơi, vật ở vị trí cao nhất nên thế năng lớn nhất." },
+        { q: "Khi con lắc đơn dao động, tại vị trí cân bằng (thấp nhất) thì:", o: ["Thế năng cực đại", "Động năng cực đại", "Cơ năng bằng 0", "Vận tốc bằng 0"], c: 1, e: "Tại vị trí cân bằng, độ cao thấp nhất (thế năng min), vận tốc lớn nhất => Động năng cực đại." },
+        
+        // --- CHƯƠNG 2: ÁNH SÁNG (KHÚC XẠ) ---
+        { q: "Hiện tượng khúc xạ ánh sáng là hiện tượng tia sáng bị:", o: ["Hắt lại môi trường cũ", "Gãy khúc tại mặt phân cách", "Hấp thụ hoàn toàn", "Truyền thẳng không đổi hướng"], c: 1, e: "Khúc xạ là hiện tượng tia sáng bị gãy khúc (lệch phương) khi truyền xiên góc qua mặt phân cách hai môi trường." },
+        { q: "Khi tia sáng truyền từ không khí vào nước, góc khúc xạ (r) so với góc tới (i) như thế nào?", o: ["r > i", "r < i", "r = i", "r = 0"], c: 1, e: "Môi trường nước chiết quang hơn không khí, nên tia khúc xạ lại gần pháp tuyến hơn => r < i." },
+        { q: "Mặt phẳng tới được tạo bởi:", o: ["Tia tới và mặt phân cách", "Tia tới và pháp tuyến", "Tia khúc xạ và pháp tuyến", "Tia tới và tia khúc xạ"], c: 1, e: "Mặt phẳng tới xác định bởi tia tới và pháp tuyến tại điểm tới." },
+        { q: "Khi góc tới bằng 0 độ (tia sáng vuông góc mặt phân cách) thì góc khúc xạ bằng:", o: ["0 độ", "90 độ", "45 độ", "30 độ"], c: 0, e: "Tia sáng truyền vuông góc với mặt phân cách sẽ truyền thẳng, không bị gãy khúc." },
+        { q: "Chiết suất tỉ đối của môi trường 2 đối với môi trường 1 là:", o: ["$n_{21} = n_2 - n_1$", "$n_{21} = n_2 / n_1$", "$n_{21} = n_1 / n_2$", "$n_{21} = n_1 . n_2$"], c: 1, e: "Chiết suất tỉ đối $n_{21}$ bằng tỉ số chiết suất tuyệt đối của môi trường 2 chia môi trường 1." },
+        { q: "Định luật khúc xạ ánh sáng có biểu thức:", o: ["$n_1 \\sin i = n_2 \\sin r$", "$n_1 \\sin r = n_2 \\sin i$", "$i = r$", "$n_1 / \\sin i = n_2 / \\sin r$"], c: 0, e: "Theo định luật Snell (Định luật khúc xạ): $n_1 \\sin i = n_2 \\sin r$." },
+        { q: "Hiện tượng phản xạ toàn phần xảy ra khi:", o: ["Ánh sáng đi từ môi trường chiết quang kém sang hơn", "Góc tới nhỏ hơn góc giới hạn", "Ánh sáng đi từ môi trường chiết quang hơn sang kém và $i \\ge i_{gh}$", "Mọi trường hợp"], c: 2, e: "Điều kiện phản xạ toàn phần: Ánh sáng truyền từ môi trường chiết suất lớn sang nhỏ và góc tới $i \\ge i_{gh}$." },
+        { q: "Góc giới hạn phản xạ toàn phần được tính bằng công thức:", o: ["$\\sin i_{gh} = n_2/n_1$ ($n_1 > n_2$)", "$\\sin i_{gh} = n_1/n_2$", "$\\sin i_{gh} = n_1 . n_2$", "$\\sin i_{gh} = n_1 - n_2$"], c: 0, e: "$\\sin i_{gh} = n_2/n_1$ với $n_1$ là môi trường tới (chiết suất lớn hơn)."},
+        { q: "Cáp quang dùng để truyền tín hiệu internet hoạt động dựa trên hiện tượng:", o: ["Khúc xạ ánh sáng", "Phản xạ ánh sáng", "Phản xạ toàn phần", "Tán sắc ánh sáng"], c: 2, e: "Cáp quang dẫn sáng nhờ hiện tượng phản xạ toàn phần liên tiếp bên trong lõi cáp." },
+        { q: "Chiết suất tuyệt đối của chân không là:", o: ["0", "1", "1.33", "1.5"], c: 1, e: "Chiết suất của chân không là 1 (nhỏ nhất)."},
+        
+        // --- CHƯƠNG 2: THẤU KÍNH ---
+        { q: "Thấu kính hội tụ có đặc điểm hình dạng là:", o: ["Phần rìa dày hơn phần giữa", "Phần giữa dày hơn phần rìa", "Hai mặt đều phẳng", "Có một mặt lõm, một mặt phẳng"], c: 1, e: "Thấu kính hội tụ có phần giữa dày hơn phần rìa." },
+        { q: "Chùm tia tới song song trục chính của thấu kính hội tụ cho chùm tia ló:", o: ["Song song", "Phân kì", "Hội tụ tại tiêu điểm", "Truyền thẳng"], c: 2, e: "Chùm tia tới song song trục chính đi qua thấu kính hội tụ sẽ hội tụ tại tiêu điểm ảnh F'." },
+        { q: "Khoảng cách từ quang tâm O đến tiêu điểm F gọi là:", o: ["Tiêu cự", "Trục chính", "Quang trục", "Bán kính mặt cong"], c: 0, e: "Độ dài đại số OF = OF' = f gọi là tiêu cự." },
+        { q: "Ảnh tạo bởi thấu kính phân kì luôn là:", o: ["Ảnh thật, ngược chiều", "Ảnh thật, cùng chiều", "Ảnh ảo, cùng chiều, nhỏ hơn vật", "Ảnh ảo, ngược chiều, lớn hơn vật"], c: 2, e: "Vật thật qua thấu kính phân kì luôn cho ảnh ảo, cùng chiều và nhỏ hơn vật." },
+        { q: "Vật đặt trong khoảng tiêu cự (d < f) của thấu kính hội tụ cho ảnh:", o: ["Ảnh thật, ngược chiều", "Ảnh ảo, cùng chiều, lớn hơn vật", "Ảnh ảo, cùng chiều, nhỏ hơn vật", "Không tạo ảnh"], c: 1, e: "Khi d < f, thấu kính hội tụ hoạt động như kính lúp, tạo ảnh ảo, cùng chiều, lớn hơn vật." },
+        { q: "Kính cận thị là loại thấu kính gì?", o: ["Hội tụ", "Phân kì", "Kính phẳng", "Lăng kính"], c: 1, e: "Mắt cận thị nhìn xa kém do ảnh hiện trước võng mạc, cần đeo thấu kính phân kì để đẩy ảnh lùi về võng mạc." },
+        { q: "Kính lão (dùng cho người già) là thấu kính gì?", o: ["Hội tụ", "Phân kì", "Kính râm", "Gương cầu lồi"], c: 0, e: "Mắt lão nhìn gần kém, cần đeo kính hội tụ." },
+        { q: "Độ tụ của thấu kính được tính bằng công thức:", o: ["D = f", "D = 1/f (f tính bằng mét)", "D = 100/f", "D = f^2"], c: 1, e: "Độ tụ D = 1/f, đơn vị là đi-ốp (dp), trong đó f phải đổi ra mét." },
+        { q: "Một thấu kính có tiêu cự f = 20cm. Độ tụ của kính là:", o: ["5 dp", "0.05 dp", "2 dp", "0.2 dp"], c: 0, e: "Đổi f = 20cm = 0.2m. D = 1/0.2 = 5 dp." },
+        { q: "Sự điều tiết của mắt là sự thay đổi:", o: ["Vị trí thủy tinh thể", "Độ cong (tiêu cự) của thủy tinh thể", "Khoảng cách từ mắt đến vật", "Đường kính con ngươi"], c: 1, e: "Mắt điều tiết bằng cách cơ vòng co giãn làm thay đổi độ phồng (tiêu cự) của thủy tinh thể để ảnh hiện rõ trên màng lưới." },
+
+        // --- MỞ RỘNG & THỰC TẾ ---
+        { q: "Cầu vồng xuất hiện sau cơn mưa là do hiện tượng:", o: ["Phản xạ ánh sáng", "Tán sắc ánh sáng", "Nhiễu xạ ánh sáng", "Giao thoa ánh sáng"], c: 1, e: "Ánh sáng mặt trời đi qua các giọt nước mưa bị tán sắc thành 7 màu." },
+        { q: "Tại sao lá cây thường có màu xanh?", o: ["Lá cây hấp thụ màu xanh", "Lá cây phản xạ ánh sáng xanh", "Lá cây tự phát sáng màu xanh", "Mắt người chỉ nhìn thấy màu xanh"], c: 1, e: "Diệp lục trong lá cây hấp thụ các màu khác và phản xạ lại ánh sáng màu xanh lục vào mắt ta." },
+        { q: "Năng lượng mặt trời là nguồn năng lượng:", o: ["Hóa thạch", "Tái tạo", "Không tái tạo", "Hạt nhân"], c: 1, e: "Năng lượng mặt trời là năng lượng sạch và tái tạo." },
+        { q: "Khi dùng búa đóng đinh, động năng của búa chuyển hóa thành:", o: ["Thế năng của đinh", "Công cơ học làm đinh ngập sâu và nhiệt năng", "Điện năng", "Hóa năng"], c: 1, e: "Động năng búa sinh công thắng lực cản của gỗ và sinh nhiệt." },
+        { q: "Kính lúp có số bội giác 2.5x thì tiêu cự là:", o: ["10cm", "4cm", "25cm", "100cm"], c: 0, e: "Công thức G = 25/f (f cm) => f = 25/2.5 = 10cm." },
+        { q: "Mắt nhìn thấy vật khi nào?", o: ["Khi vật phát sáng", "Khi có ánh sáng từ vật truyền vào mắt", "Khi mắt phát sáng chiếu vào vật", "Khi vật ở trước mắt"], c: 1, e: "Ta nhìn thấy vật khi có ánh sáng từ vật (tự phát hoặc phản xạ) đi vào mắt." },
+        { q: "Ảnh của vật qua máy ảnh là:", o: ["Ảnh ảo, cùng chiều", "Ảnh thật, ngược chiều, nhỏ hơn vật", "Ảnh thật, cùng chiều", "Ảnh ảo, lớn hơn vật"], c: 1, e: "Vật kính máy ảnh là thấu kính hội tụ, vật ở xa nên cho ảnh thật, ngược chiều, nhỏ hơn vật hiện trên phim/cảm biến." },
+        { q: "Chiết suất của nước là 4/3. Tốc độ ánh sáng trong nước là (biết c = 300.000 km/s):", o: ["225.000 km/s", "400.000 km/s", "300.000 km/s", "150.000 km/s"], c: 0, e: "$v = c/n = 300000 / (4/3) = 225000$ km/s." },
+        { q: "Một người đứng dưới hồ bơi nhìn lên thấy bóng đèn trên bờ. Vị trí bóng đèn người đó thấy:", o: ["Thấp hơn vị trí thật", "Cao hơn vị trí thật", "Đúng vị trí thật", "Bị dịch sang trái"], c: 1, e: "Do hiện tượng khúc xạ ánh sáng, khi nhìn từ nước ra không khí, vật sẽ có cảm giác ở cao hơn và xa hơn thực tế." },
+        { q: "Khi động năng tăng gấp đôi thì vận tốc:", o: ["Tăng gấp đôi", "Tăng gấp 4", "Tăng căn bậc 2 của 2", "Không đổi"], c: 2, e: "$W_đ \\sim v^2$. Nếu $W_đ$ tăng 2 lần thì $v^2$ tăng 2 lần => $v$ tăng $\\sqrt{2}$ lần." },
+        
+        // --- CÂU HỎI NHANH ---
+        { q: "Đơn vị của công là?", o: ["Joule", "Watt", "Newton", "Pascal"], c: 0, e: "Đơn vị của công và năng lượng đều là Joule (J)." },
+        { q: "Vật đen tuyệt đối có tính chất gì với ánh sáng?", o: ["Phản xạ mọi ánh sáng", "Hấp thụ mọi ánh sáng", "Cho ánh sáng đi qua", "Tán sắc ánh sáng"], c: 1, e: "Vật đen tuyệt đối hấp thụ hoàn toàn ánh sáng chiếu tới nó." },
+        { q: "Thấu kính nào có thể dùng làm kính lúp?", o: ["Thấu kính phân kì", "Thấu kính hội tụ tiêu cự ngắn", "Thấu kính hội tụ tiêu cự dài", "Gương cầu lồi"], c: 1, e: "Kính lúp là TKHT có tiêu cự ngắn (thường < 25cm)." },
+        { q: "Khi tia sáng đi vuông góc qua thấu kính, tia sáng sẽ:", o: ["Bị lệch về phía dày", "Bị lệch về phía mỏng", "Truyền thẳng", "Phản xạ lại"], c: 2, e: "Tia sáng đi qua quang tâm O của thấu kính luôn truyền thẳng." },
+        { q: "Trong các dạng năng lượng sau, dạng nào không phải năng lượng tái tạo?", o: ["Gió", "Than đá", "Thủy triều", "Địa nhiệt"], c: 1, e: "Than đá là nhiên liệu hóa thạch, hữu hạn." },
+        { q: "Công suất được xác định bằng:", o: ["Công thực hiện trong một đơn vị thời gian", "Lực tác dụng trên một đơn vị quãng đường", "Tích của lực và thời gian", "Tích của công và thời gian"], c: 0, e: "$P = A/t$." },
+        { q: "Tia tới song song với trục chính của thấu kính phân kì thì tia ló:", o: ["Đi qua tiêu điểm ảnh chính", "Có đường kéo dài qua tiêu điểm ảnh chính", "Song song trục chính", "Đi qua quang tâm"], c: 1, e: "Với TKPK, tia ló loe rộng ra, có đường kéo dài đi qua tiêu điểm ảnh F'." },
+        { q: "Ảnh ảo tạo bởi thấu kính hội tụ xuất hiện khi:", o: ["d > 2f", "f < d < 2f", "d < f", "d = f"], c: 2, e: "Vật đặt trong khoảng tiêu cự (d<f) của TKHT cho ảnh ảo." },
+        { q: "Để khắc phục tật mắt lão, người ta đeo kính:", o: ["Hội tụ", "Phân kì", "Hai tròng", "Râm"], c: 0, e: "Mắt lão yếu, điểm cực cận xa mắt, cần đeo TKHT để nhìn gần." },
+        { q: "Năng lượng nước ở hồ chứa đập thủy điện là:", o: ["Động năng", "Thế năng", "Hóa năng", "Điện năng"], c: 1, e: "Nước ở trên cao có thế năng trọng trường lớn." },
+    ,// --- CHƯƠNG 3: ĐIỆN HỌC (ĐỊNH LUẬT OHM) ---
+    { q: "Cường độ dòng điện chạy qua một dây dẫn phụ thuộc như thế nào vào hiệu điện thế giữa hai đầu dây dẫn?", o: ["Tỉ lệ nghịch với hiệu điện thế", "Tỉ lệ thuận với hiệu điện thế", "Không phụ thuộc", "Tỉ lệ với bình phương hiệu điện thế"], c: 1, e: "Theo định luật Ohm: I tỉ lệ thuận với U." },
+    { q: "Hệ thức của định luật Ohm là:", o: ["$I = U.R$", "$I = U/R$", "$R = U.I$", "$U = I/R$"], c: 1, e: "Cường độ dòng điện chạy qua dây dẫn tỉ lệ thuận với HĐT và tỉ lệ nghịch với điện trở: $I = U/R$." },
+    { q: "Đơn vị của điện trở là:", o: ["Ampe (A)", "Vôn (V)", "Ohm ($\\Omega$)", "Watt (W)"], c: 2, e: "Điện trở có đơn vị là Ohm, kí hiệu là $\\Omega$." },
+    { q: "Nếu tăng hiệu điện thế giữa hai đầu dây dẫn lên 2 lần thì cường độ dòng điện chạy qua dây dẫn sẽ:", o: ["Tăng 2 lần", "Giảm 2 lần", "Không đổi", "Tăng 4 lần"], c: 0, e: "Vì I tỉ lệ thuận với U nên U tăng 2 lần thì I cũng tăng 2 lần." },
+    { q: "Đồ thị biểu diễn sự phụ thuộc của cường độ dòng điện vào hiệu điện thế là đường gì?", o: ["Đường cong Parabol", "Đường thẳng đi qua gốc tọa độ", "Đường Hyperbol", "Đường tròn"], c: 1, e: "Đồ thị biểu diễn định luật Ohm là một đường thẳng đi qua gốc tọa độ." },
+    { q: "Trong đoạn mạch gồm hai điện trở $R_1, R_2$ mắc nối tiếp, điện trở tương đương bằng:", o: ["$R_{td} = R_1 + R_2$", "$R_{td} = R_1 . R_2$", "$1/R_{td} = 1/R_1 + 1/R_2$", "$R_{td} = R_1 - R_2$"], c: 0, e: "Điện trở tương đương của đoạn mạch nối tiếp bằng tổng các điện trở thành phần." },
+    { q: "Trong đoạn mạch mắc song song, đại lượng nào bằng nhau ở các nhánh?", o: ["Cường độ dòng điện", "Điện trở", "Hiệu điện thế", "Công suất"], c: 2, e: "Trong đoạn mạch song song: $U = U_1 = U_2$." },
+    { q: "Công thức tính điện trở tương đương của đoạn mạch gồm 2 điện trở mắc song song là:", o: ["$R_{td} = R_1 + R_2$", "$R_{td} = \\frac{R_1 R_2}{R_1 + R_2}$", "$R_{td} = R_1 - R_2$", "$R_{td} = R_1 . R_2$"], c: 1, e: "Với mạch song song: $\\frac{1}{R_{td}} = \\frac{1}{R_1} + \\frac{1}{R_2} \\Rightarrow R_{td} = \\frac{R_1 R_2}{R_1 + R_2}$." },
+    { q: "Điện trở của dây dẫn phụ thuộc vào các yếu tố nào?", o: ["Chiều dài, tiết diện, vật liệu làm dây", "Chỉ chiều dài", "Chỉ tiết diện", "Khối lượng dây"], c: 0, e: "Điện trở phụ thuộc vào chiều dài ($l$), tiết diện ($S$) và vật liệu ($\\rho$)." },
+    { q: "Công thức tính điện trở của dây dẫn là:", o: ["$R = \\rho \\frac{S}{l}$", "$R = \\rho \\frac{l}{S}$", "$R = \\frac{l}{S}$", "$R = S.l$"], c: 1, e: "Công thức điện trở: $R = \\rho \\frac{l}{S}$." },
+    { q: "Biến trở là dụng cụ dùng để làm gì?", o: ["Đo cường độ dòng điện", "Đo hiệu điện thế", "Điều chỉnh cường độ dòng điện trong mạch", "Giữ HĐT không đổi"], c: 2, e: "Biến trở là điện trở có thể thay đổi trị số, dùng để điều chỉnh cường độ dòng điện." },
+    { q: "Số Oát (W) ghi trên dụng cụ điện cho biết:", o: ["Công suất định mức của dụng cụ", "Điện năng tiêu thụ", "Cường độ dòng điện", "Điện trở của dụng cụ"], c: 0, e: "Số Oát ghi trên dụng cụ là công suất định mức (công suất khi hoạt động bình thường)." },
+    { q: "Công thức tính công suất điện là:", o: ["$P = U.I$", "$P = U/I$", "$P = U^2 . I$", "$P = A.t$"], c: 0, e: "Công suất điện $P = U.I$." },
+    { q: "Điện năng tiêu thụ được đo bằng dụng cụ nào?", o: ["Vôn kế", "Ampe kế", "Công tơ điện", "Biến trở"], c: 2, e: "Công tơ điện đo lượng điện năng tiêu thụ (đơn vị kWh)." },
+    { q: "Định luật Joule - Lenz cho biết điện năng chuyển hóa thành dạng năng lượng nào?", o: ["Cơ năng", "Hóa năng", "Nhiệt năng", "Quang năng"], c: 2, e: "Định luật Joule-Lenz nói về sự tỏa nhiệt của dòng điện (Điện năng -> Nhiệt năng)." },
+    { q: "Hệ thức của định luật Joule - Lenz là:", o: ["$Q = I^2Rt$", "$Q = IR^2t$", "$Q = UIt^2$", "$Q = IRt$"], c: 0, e: "Nhiệt lượng tỏa ra: $Q = I^2Rt$." },
+    { q: "Bóng đèn sợi đốt hoạt động dựa trên tác dụng nào của dòng điện?", o: ["Tác dụng từ", "Tác dụng hóa học", "Tác dụng nhiệt và phát sáng", "Tác dụng sinh lý"], c: 2, e: "Dòng điện làm dây tóc nóng lên tới nhiệt độ cao và phát sáng." },
+    { q: "Để đảm bảo an toàn điện, ta cần làm gì?", o: ["Dùng dây dẫn không có vỏ cách điện", "Tự ý sửa chữa điện khi chưa ngắt cầu dao", "Sử dụng cầu chì hoặc aptomat phù hợp", "Chạm tay trực tiếp vào ổ điện"], c: 2, e: "Cầu chì/Aptomat giúp ngắt mạch tự động khi có sự cố quá tải hoặc đoản mạch." },
+    { q: "1 kWh (số điện) bằng bao nhiêu Joule?", o: ["3.600 J", "3.600.000 J", "1000 J", "36.000 J"], c: 1, e: "$1 kWh = 1000W \\times 3600s = 3.600.000 J$." },
+    { q: "Hai điện trở $R_1 = 10\\Omega, R_2 = 20\\Omega$ mắc nối tiếp. Điện trở tương đương là:", o: ["$10\\Omega$", "$20\\Omega$", "$30\\Omega$", "$6.67\\Omega$"], c: 2, e: "$R_{td} = 10 + 20 = 30\\Omega$." },
+    { q: "Hai điện trở bằng nhau mắc song song thì điện trở tương đương:", o: ["Bằng một nửa mỗi điện trở", "Gấp đôi mỗi điện trở", "Bằng mỗi điện trở", "Bằng 0"], c: 0, e: "Nếu $R_1=R_2=R$ mắc song song thì $R_{td} = R/2$." },
+    { q: "Vật liệu nào dẫn điện tốt nhất trong các kim loại sau?", o: ["Nhôm", "Đồng", "Bạc", "Sắt"], c: 2, e: "Thứ tự dẫn điện: Bạc (Ag) > Đồng (Cu) > Vàng (Au) > Nhôm (Al) > Sắt (Fe)." },
+    { q: "Tại sao dây tóc bóng đèn thường làm bằng Vonfram?", o: ["Vì dẫn điện tốt nhất", "Vì có nhiệt độ nóng chảy cao", "Vì giá rẻ", "Vì mềm dẻo"], c: 1, e: "Vonfram có nhiệt độ nóng chảy rất cao (~3400 độ C) để không bị đứt khi đèn sáng." },
+    { q: "Ngắn mạch (đoản mạch) xảy ra khi nào?", o: ["Khi dùng dây dẫn quá dài", "Khi 2 cực của nguồn điện bị nối tắt bằng dây dẫn điện trở rất nhỏ", "Khi tắt công tắc", "Khi điện trở mạch rất lớn"], c: 1, e: "Đoản mạch xảy ra khi dòng điện không đi qua thiết bị tiêu thụ mà đi trực tiếp qua dây dẫn có R rất nhỏ, làm I tăng vọt gây cháy nổ." },
+    { q: "Cầu chì mắc vào mạch điện như thế nào?", o: ["Mắc song song với dụng cụ", "Mắc nối tiếp với dây nóng", "Mắc nối tiếp với dây trung tính", "Mắc bất kì"], c: 1, e: "Cầu chì mắc nối tiếp với dây nóng (dây lửa) trước thiết bị để bảo vệ." },
+
+    // --- CHƯƠNG 4: TỪ TRƯỜNG & ĐIỆN TỪ ---
+    { q: "Nam châm vĩnh cửu có mấy cực?", o: ["1 cực", "2 cực (Bắc - Nam)", "3 cực", "4 cực"], c: 1, e: "Nam châm luôn có 2 cực: Cực Bắc (N) và cực Nam (S)." },
+    { q: "Tương tác giữa hai nam châm: Cùng cực thì...", o: ["Hút nhau", "Đẩy nhau", "Không tương tác", "Vừa hút vừa đẩy"], c: 1, e: "Hai cực cùng tên đẩy nhau, khác tên hút nhau." },
+    { q: "La bàn dùng để xác định phương hướng dựa trên tác dụng của:", o: ["Trọng trường Trái Đất", "Từ trường Trái Đất", "Điện trường Trái Đất", "Gió"], c: 1, e: "Kim la bàn là nam châm, định hướng theo từ trường Trái Đất." },
+    { q: "Quy tắc nắm tay phải dùng để xác định:", o: ["Chiều lực điện từ", "Chiều dòng điện cảm ứng", "Chiều đường sức từ của ống dây có dòng điện", "Chiều chuyển động của dây dẫn"], c: 2, e: "Quy tắc nắm tay phải xác định chiều đường sức từ trong lòng ống dây." },
+    { q: "Quy tắc bàn tay trái dùng để xác định:", o: ["Chiều dòng điện", "Chiều lực điện từ tác dụng lên dây dẫn", "Chiều đường sức từ", "Cực của nam châm"], c: 1, e: "Quy tắc bàn tay trái giúp xác định chiều của lực điện từ (Lực Lorentz)." },
+    { q: "Lực điện từ tác dụng lên dây dẫn mang dòng điện khi:", o: ["Dây dẫn đặt song song đường sức từ", "Dây dẫn đặt cắt các đường sức từ", "Dây dẫn không có dòng điện", "Dây dẫn làm bằng nhựa"], c: 1, e: "Lực điện từ xuất hiện khi dây dẫn có dòng điện đặt trong từ trường và không song song với đường sức từ." },
+    { q: "Động cơ điện một chiều biến đổi:", o: ["Cơ năng thành điện năng", "Điện năng thành cơ năng", "Nhiệt năng thành cơ năng", "Hóa năng thành điện năng"], c: 1, e: "Động cơ điện biến đổi điện năng thành cơ năng (quay)." },
+    { q: "Máy phát điện hoạt động dựa trên hiện tượng:", o: ["Tác dụng nhiệt của dòng điện", "Cảm ứng điện từ", "Tác dụng từ của dòng điện", "Khúc xạ ánh sáng"], c: 1, e: "Máy phát điện hoạt động dựa trên hiện tượng cảm ứng điện từ để tạo ra dòng điện." },
+    { q: "Điều kiện xuất hiện dòng điện cảm ứng trong cuộn dây dẫn kín là:", o: ["Đặt nam châm gần cuộn dây", "Số đường sức từ xuyên qua tiết diện cuộn dây biến thiên", "Đặt cuộn dây trong từ trường đều", "Nối cuộn dây với pin"], c: 1, e: "Dòng điện cảm ứng chỉ xuất hiện khi số đường sức từ xuyên qua tiết diện biến thiên (tăng/giảm)." },
+    { q: "Dòng điện xoay chiều (AC) là dòng điện:", o: ["Có chiều không đổi", "Có chiều luân phiên thay đổi", "Có cường độ không đổi", "Chỉ dùng để thắp sáng"], c: 1, e: "AC (Alternating Current) là dòng điện có chiều thay đổi liên tục theo thời gian." },
+    { q: "Ở Việt Nam, mạng điện dân dụng có hiệu điện thế và tần số là:", o: ["110V - 60Hz", "220V - 50Hz", "220V - 60Hz", "110V - 50Hz"], c: 1, e: "Tiêu chuẩn điện lưới Việt Nam là 220V và 50Hz." },
+    { q: "Tác dụng từ của dòng điện mạnh nhất tại đâu của ống dây?", o: ["Bên ngoài ống dây", "Hai đầu ống dây", "Trong lòng ống dây", "Cách xa ống dây"], c: 2, e: "Từ trường trong lòng ống dây có dòng điện chạy qua là mạnh nhất và đều nhất." },
+    { q: "Lõi sắt non trong nam châm điện có tác dụng gì?", o: ["Làm tăng tác dụng từ", "Làm giảm tác dụng từ", "Cách điện", "Giữ cố định dây quấn"], c: 0, e: "Sắt non bị nhiễm từ mạnh làm tăng từ trường của ống dây lên rất nhiều lần." },
+    { q: "Tại sao không dùng thép làm lõi nam châm điện?", o: ["Vì thép đắt tiền", "Vì thép dẫn điện kém", "Vì thép sau khi nhiễm từ giữ từ tính lâu dài (trở thành nam châm vĩnh cửu)", "Vì thép quá cứng"], c: 2, e: "Nam châm điện cần ngắt điện là hết từ, thép giữ từ tính lâu (từ dư) nên không dùng được, phải dùng sắt non." },
+    { q: "Hiện tượng nào sau đây ứng dụng tác dụng từ?", o: ["Chuông điện", "Bếp hồng ngoại", "Bàn là", "Đèn LED"], c: 0, e: "Chuông điện sử dụng nam châm điện (tác dụng từ)." },
+    { q: "Để giảm hao phí điện năng khi truyền tải đi xa, người ta dùng cách nào hiệu quả nhất?", o: ["Tăng tiết diện dây dẫn", "Giảm chiều dài dây dẫn", "Tăng hiệu điện thế truyền tải", "Giảm hiệu điện thế truyền tải"], c: 2, e: "Công suất hao phí tỉ lệ nghịch với bình phương hiệu điện thế ($P_{hp} \\sim 1/U^2$), nên tăng U là cách hiệu quả nhất." },
+    { q: "Máy biến thế dùng để:", o: ["Giữ hiệu điện thế ổn định", "Tăng hoặc giảm hiệu điện thế xoay chiều", "Biến đổi dòng xoay chiều thành một chiều", "Tạo ra điện năng"], c: 1, e: "Máy biến thế dùng để biến đổi HĐT xoay chiều (tăng áp hoặc hạ áp)." },
+    { q: "Công thức máy biến thế:", o: ["$U_1/U_2 = N_1/N_2$", "$U_1/U_2 = N_2/N_1$", "$U_1.U_2 = N_1.N_2$", "$U_1/N_1 = N_2/U_2$"], c: 0, e: "Tỉ số hiệu điện thế bằng tỉ số vòng dây: $U_1/U_2 = N_1/N_2$." },
+    { q: "Máy biến thế có $N_1 > N_2$ là máy:", o: ["Tăng thế", "Hạ thế", "Ổn áp", "Phát điện"], c: 1, e: "Số vòng dây cuộn sơ cấp lớn hơn thứ cấp ($N_1 > N_2$) thì $U_1 > U_2$, đây là máy hạ thế." },
+    { q: "Đường sức từ của nam châm thẳng có dạng:", o: ["Đường thẳng song song", "Đường tròn đồng tâm", "Đường cong nối hai cực, ra Bắc vào Nam", "Đường xoắn ốc"], c: 2, e: "Quy ước: Vào Nam (S) - Ra Bắc (N)." },
+    { q: "Lực điện từ có phương như thế nào với dây dẫn và đường sức từ?", o: ["Vuông góc với cả dây dẫn và đường sức từ", "Song song với dây dẫn", "Song song với đường sức từ", "Trùng với dây dẫn"], c: 0, e: "Theo quy tắc bàn tay trái, lực từ vuông góc với mặt phẳng chứa dây dẫn và đường sức từ." },
+    { q: "Một bóng đèn ghi 220V - 100W hoạt động ở hiệu điện thế 220V. Cường độ dòng điện là:", o: ["2.2 A", "0.45 A", "100 A", "22000 A"], c: 1, e: "$I = P/U = 100/220 \\approx 0.45A$." },
+    { q: "Điện trở suất ($\\rho$) đặc trưng cho:", o: ["Kích thước dây dẫn", "Khả năng cản trở dòng điện của vật liệu", "Lớp vỏ cách điện", "Chiều dài dây"], c: 1, e: "Điện trở suất phụ thuộc vào bản chất vật liệu." },
+    { q: "Trong quy tắc nắm tay phải, ngón cái choãi ra chỉ chiều gì?", o: ["Chiều dòng điện", "Chiều đường sức từ trong lòng ống dây", "Chiều lực điện từ", "Cực Nam của ống dây"], c: 1, e: "Ngón cái choãi ra chỉ chiều đường sức từ (hướng về cực Bắc)." },
+    { q: "Nếu cắt đôi thanh nam châm thẳng, ta được:", o: ["Một thanh cực Bắc, một thanh cực Nam", "Hai thanh nam châm mới, mỗi thanh vẫn có 2 cực", "Mất hết từ tính", "Chỉ còn cực Bắc"], c: 1, e: "Không thể tách rời các cực từ. Cắt đôi sẽ tạo ra 2 nam châm mới." },
+,
+    // --- CHƯƠNG 5: KIM LOẠI (TÍNH CHẤT & DÃY HOẠT ĐỘNG) ---
+    { q: "Kim loại nào sau đây dẫn điện tốt nhất?", o: ["Vàng (Au)", "Bạc (Ag)", "Đồng (Cu)", "Nhôm (Al)"], c: 1, e: "Bạc (Ag) là kim loại dẫn điện tốt nhất, sau đó đến Đồng, Vàng, Nhôm." },
+    { q: "Kim loại nào ở thể lỏng ở điều kiện thường?", o: ["Thủy ngân (Hg)", "Bromine (Br)", "Sodium (Na)", "Magnesium (Mg)"], c: 0, e: "Thủy ngân (Mercury - Hg) là kim loại duy nhất ở thể lỏng ở nhiệt độ thường." },
+    { q: "Tính chất vật lý chung của kim loại bao gồm:", o: ["Tính dẻo, dẫn điện, dẫn nhiệt, có ánh kim", "Tính cứng, cách điện, cách nhiệt", "Tính dẻo, không dẫn điện", "Tính đàn hồi, trong suốt"], c: 0, e: "4 tính chất vật lý chung: Dẻo, dẫn điện, dẫn nhiệt, ánh kim." },
+    { q: "Khi kim loại tác dụng với dung dịch Acid (HCl, H2SO4 loãng) sinh ra khí gì?", o: ["Oxygen (O2)", "Hydrogen (H2)", "Chlorine (Cl2)", "Carbon dioxide (CO2)"], c: 1, e: "Kim loại đứng trước H trong dãy hoạt động tác dụng với acid loãng giải phóng khí H2." },
+    { q: "Kim loại nào sau đây **không** tác dụng được với dung dịch H2SO4 loãng?", o: ["Iron (Fe)", "Zinc (Zn)", "Copper (Cu)", "Magnesium (Mg)"], c: 2, e: "Copper (Cu) đứng sau Hydrogen trong dãy hoạt động hóa học nên không tác dụng với acid loãng." },
+    { q: "Phản ứng của Iron (Fe) với khí Chlorine (Cl2) tạo ra muối nào?", o: ["FeCl2", "FeCl3", "FeCl", "Fe2Cl3"], c: 1, e: "Chlorine là chất oxi hóa mạnh, đưa sắt lên hóa trị cao nhất (III) => FeCl3." },
+    { q: "Dãy hoạt động hóa học của kim loại nào sau đây được sắp xếp đúng theo chiều giảm dần?", o: ["K, Na, Mg, Al, Zn, Fe, Cu, Ag", "Ag, Cu, Fe, Zn, Al, Mg, Na, K", "K, Na, Cu, Fe, Zn, Al, Mg", "Mg, Al, K, Na, Fe, Cu"], c: 0, e: "Thứ tự đúng: K, Na, Mg, Al, Zn, Fe, Pb, (H), Cu, Ag, Au." },
+    { q: "Hiện tượng xảy ra khi cho dây Sắt (Fe) sạch vào dung dịch CuSO4 là:", o: ["Không có hiện tượng gì", "Có lớp kim loại màu đỏ bám vào đinh sắt, dung dịch nhạt màu dần", "Sắt tan ra và sủi bọt khí", "Dung dịch chuyển sang màu tím"], c: 1, e: "Fe đẩy Cu ra khỏi muối: $Fe + CuSO_4 \\rightarrow FeSO_4 + Cu$. Lớp Cu màu đỏ bám vào Fe." },
+    { q: "Kim loại nào sau đây tan trong nước ở điều kiện thường tạo ra dung dịch kiềm?", o: ["Iron (Fe)", "Sodium (Na)", "Copper (Cu)", "Aluminum (Al)"], c: 1, e: "Các kim loại kiềm (Na, K, Li...) tan mãnh liệt trong nước tạo base và khí H2." },
+    { q: "Nhôm (Al) bền trong không khí là do:", o: ["Nhôm là kim loại kém hoạt động", "Có lớp màng Al2O3 mỏng, bền bảo vệ", "Nhôm không tác dụng với Oxygen", "Nhôm có độ cứng cao"], c: 1, e: "Lớp oxide (Al2O3) mỏng nhưng rất bền vững ngăn không cho nhôm bên trong tiếp tục phản ứng." },
+    { q: "Gang và Thép là hợp kim của Sắt với nguyên tố nào là chủ yếu?", o: ["Carbon", "Sulfur", "Oxygen", "Hydrogen"], c: 0, e: "Gang và thép là hợp kim của Fe với Carbon và một số nguyên tố khác." },
+    { q: "Hàm lượng Carbon trong Thép là bao nhiêu?", o: ["Dưới 2%", "Từ 2% đến 5%", "Trên 5%", "Bằng 0%"], c: 0, e: "Thép có hàm lượng C < 2%. Gang có hàm lượng C từ 2% - 5%." },
+    { q: "Để bảo vệ vỏ tàu biển làm bằng thép khỏi bị ăn mòn, người ta thường gắn vào vỏ tàu tấm kim loại nào?", o: ["Đồng (Cu)", "Kẽm (Zn)", "Bạc (Ag)", "Chì (Pb)"], c: 1, e: "Dùng phương pháp điện hóa: Kẽm (Zn) hoạt động mạnh hơn Sắt nên sẽ bị ăn mòn thay cho vỏ tàu." },
+    { q: "Sắt (Fe) thể hiện hóa trị mấy khi tác dụng với dung dịch HCl?", o: ["I", "II", "III", "IV"], c: 1, e: "$Fe + 2HCl \\rightarrow FeCl_2 + H_2$. Sắt thể hiện hóa trị II." },
+    { q: "Quặng nào sau đây dùng để sản xuất Nhôm?", o: ["Hematite", "Bauxite", "Magnetite", "Pyrite"], c: 1, e: "Quặng Bauxite ($Al_2O_3.2H_2O$) là nguyên liệu chính để sản xuất nhôm." },
+    { q: "Phản ứng nhiệt nhôm dùng để điều chế kim loại nào?", o: ["Kim loại kiềm", "Kim loại hoạt động mạnh", "Kim loại khó nóng chảy như Cr, Fe", "Kim loại yếu như Cu, Ag"], c: 2, e: "Al khử được oxide của các kim loại đứng sau nó (Fe, Cr...) ở nhiệt độ cao." },
+    { q: "Kim loại Al có tính chất hóa học đặc biệt nào mà Fe không có?", o: ["Tác dụng với dung dịch Acid", "Tác dụng với dung dịch Muối", "Tác dụng với dung dịch Kiềm (Base)", "Tác dụng với Oxygen"], c: 2, e: "Al lưỡng tính, tan được trong dung dịch kiềm (NaOH, KOH...) giải phóng H2." },
+    { q: "Hiện tượng ăn mòn kim loại là:", o: ["Sự phá hủy kim loại do tác dụng cơ học", "Sự phá hủy kim loại do tác dụng hóa học của môi trường", "Sự biến đổi trạng thái của kim loại", "Sự nóng chảy của kim loại"], c: 1, e: "Ăn mòn kim loại là sự phá hủy kim loại bởi các chất trong môi trường (O2, hơi nước, axit...)." },
+    { q: "Trong các kim loại: Al, Fe, Cu, Ag. Kim loại nào hoạt động hóa học yếu nhất?", o: ["Al", "Fe", "Cu", "Ag"], c: 3, e: "Trong dãy hoạt động: Al > Fe > Cu > Ag. Ag yếu nhất." },
+    { q: "Chất nào sau đây tác dụng với dung dịch HCl sinh ra khí có mùi trứng thối?", o: ["Fe", "FeS", "FeO", "Fe2O3"], c: 1, e: "$FeS + 2HCl \\rightarrow FeCl_2 + H_2S$ (khí mùi trứng thối)." },
+    
+    // --- CHƯƠNG 6: PHI KIM & BẢNG TUẦN HOÀN ---
+    { q: "Ở điều kiện thường, phi kim có thể tồn tại ở trạng thái nào?", o: ["Chỉ rắn", "Chỉ khí", "Rắn, lỏng và khí", "Chỉ lỏng"], c: 2, e: "Phi kim tồn tại ở 3 trạng thái: Rắn (C, S, P...), Lỏng (Br2), Khí (O2, N2, Cl2...)." },
+    { q: "Khí Chlorine (Cl2) có màu gì?", o: ["Màu vàng lục", "Màu nâu đỏ", "Không màu", "Màu tím"], c: 0, e: "Clo là chất khí màu vàng lục, mùi hắc, rất độc." },
+    { q: "Nước Javel có tính tẩy màu là do:", o: ["Có chứa Acid HCl", "Có chứa NaClO có tính oxi hóa mạnh", "Có chứa NaCl", "Do nước có sẵn tính tẩy"], c: 1, e: "Nước Javel chứa NaCl và NaClO. NaClO có tính oxi hóa mạnh giúp tẩy màu, sát khuẩn." },
+    { q: "Carbon (C) có những dạng thù hình nào phổ biến?", o: ["Kim cương, Than chì, Carbon vô định hình", "Kim cương, Đá vôi, Than đá", "Than chì, Than đá, Than cốc", "Chỉ có than chì"], c: 0, e: "3 dạng thù hình chính: Kim cương (cứng nhất), Than chì (dẫn điện), Carbon vô định hình (than gỗ, than hoạt tính)." },
+    { q: "Hiệu ứng nhà kính chủ yếu do khí nào gây ra?", o: ["N2", "O2", "CO2", "H2"], c: 2, e: "Carbon dioxide ($CO_2$) là nguyên nhân chính gây hiệu ứng nhà kính làm trái đất nóng lên." },
+    { q: "Trong bảng tuần hoàn, các nguyên tố được sắp xếp theo chiều tăng dần của:", o: ["Khối lượng nguyên tử", "Điện tích hạt nhân", "Số neutron", "Tỉ trọng"], c: 1, e: "Bảng tuần hoàn sắp xếp theo chiều tăng dần của điện tích hạt nhân (số proton)." },
+    { q: "Chu kì trong bảng tuần hoàn là dãy các nguyên tố có cùng:", o: ["Số lớp electron", "Số electron lớp ngoài cùng", "Số proton", "Số neutron"], c: 0, e: "Chu kì gồm các nguyên tố có cùng số lớp electron." },
+    { q: "Nhóm (cột dọc) trong bảng tuần hoàn gồm các nguyên tố có cùng:", o: ["Số lớp electron", "Số electron lớp ngoài cùng (hoặc e hóa trị)", "Khối lượng nguyên tử", "Số hiệu nguyên tử"], c: 1, e: "Các nguyên tố trong cùng nhóm A có số e lớp ngoài cùng bằng nhau => tính chất hóa học tương tự nhau." },
+    { q: "Nguyên tố phi kim mạnh nhất là:", o: ["Oxygen (O)", "Fluorine (F)", "Chlorine (Cl)", "Nitrogen (N)"], c: 1, e: "Fluorine (F) là phi kim mạnh nhất, nằm ở góc trên bên phải bảng tuần hoàn (trừ khí hiếm)." },
+    { q: "Nguyên tố kim loại mạnh nhất là:", o: ["Sodium (Na)", "Potassium (K)", "Francium (Fr) / Cesium (Cs)", "Calcium (Ca)"], c: 2, e: "Francium (Fr) hoặc Cesium (Cs) (góc dưới bên trái bảng tuần hoàn) là kim loại mạnh nhất." },
+    { q: "Silic (Si) là nguyên tố có tính chất:", o: ["Kim loại điển hình", "Phi kim điển hình", "Bán dẫn", "Khí hiếm"], c: 2, e: "Silic là chất bán dẫn, dùng nhiều trong linh kiện điện tử." },
+    { q: "Công nghiệp Silicate sản xuất các vật liệu nào?", o: ["Nhựa, cao su", "Gốm, sứ, thủy tinh, xi măng", "Sắt, thép", "Phân bón"], c: 1, e: "Công nghiệp Silicate chế tạo thủy tinh, đồ gốm, sứ, xi măng từ các hợp chất của Silic (cát, đất sét)." },
+    { q: "Carbon monoxide (CO) là một khí rất độc vì:", o: ["Nó kết hợp chặt chẽ với Hemoglobin trong máu làm mất khả năng vận chuyển O2", "Nó ăn mòn phổi", "Nó gây bỏng da", "Nó gây nổ trong dạ dày"], c: 0, e: "CO chiếm chỗ của O2 trong máu, gây ngạt thở dẫn đến tử vong." },
+    { q: "Than hoạt tính được dùng trong mặt nạ phòng độc vì có tính chất:", o: ["Cháy được", "Hấp phụ mạnh", "Khử mạnh", "Oxi hóa mạnh"], c: 1, e: "Than hoạt tính có cấu trúc xốp, khả năng hấp phụ tốt các khí độc và chất bẩn." },
+    { q: "Nguyên liệu chính để sản xuất xi măng là:", o: ["Đất sét và Đá vôi", "Cát và Soda", "Cát và Vôi tôi", "Thạch cao và Nhôm"], c: 0, e: "Xi măng được sản xuất bằng cách nung hỗn hợp Đá vôi và Đất sét." },
+    { q: "Trong 1 chu kì, đi từ trái sang phải, tính kim loại và tính phi kim biến đổi thế nào?", o: ["Kim loại tăng, Phi kim giảm", "Kim loại giảm, Phi kim tăng", "Cả hai đều tăng", "Cả hai đều giảm"], c: 1, e: "Trong 1 chu kì: Bán kính giảm -> Khả năng nhường e giảm (tính kim loại giảm) -> Khả năng nhận e tăng (tính phi kim tăng)." },
+    { q: "Số thứ tự của ô nguyên tố cho biết điều gì?", o: ["Khối lượng nguyên tử", "Số proton và số electron", "Số neutron", "Hóa trị cao nhất"], c: 1, e: "Số thứ tự ô = Số hiệu nguyên tử (Z) = Số p = Số e." },
+    { q: "Muối Carbonate ($CO_3^{2-}$) tác dụng với dung dịch Acid sinh ra khí gì?", o: ["SO2", "CO2", "H2", "Cl2"], c: 1, e: "Muối Carbonate + Acid -> Muối mới + CO2 + H2O." },
+    { q: "Phản ứng đặc trưng của Methane (CH4) là:", o: ["Phản ứng cộng", "Phản ứng thế với Clo (có ánh sáng)", "Phản ứng trùng hợp", "Phản ứng tráng gương"], c: 1, e: "Methane chỉ có liên kết đơn nên đặc trưng là phản ứng thế (Substitution)." },
+    { q: "Để nhận biết khí CO2, người ta dùng dung dịch:", o: ["Nước vôi trong Ca(OH)2", "Nước Bromine", "Thuốc tím KMnO4", "Quỳ tím ẩm"], c: 0, e: "$CO_2$ làm đục nước vôi trong do tạo kết tủa trắng $CaCO_3$." },
+    { q: "Chất nào sau đây là Hydrocarbon?", o: ["C2H5OH", "CH3COOH", "C2H4", "CH3Cl"], c: 2, e: "Hydrocarbon chỉ chứa Carbon và Hydrogen. C2H4 (Ethylene) là hydrocarbon." },
+    { q: "Ethylene (C2H4) làm mất màu dung dịch Bromine là do:", o: ["Có liên kết đôi C=C", "Có liên kết đơn", "Có khối lượng nhẹ", "Tan tốt trong nước"], c: 0, e: "Liên kết đôi C=C kém bền dễ bị bẻ gãy tham gia phản ứng cộng." },
+    { q: "Acetylene (C2H2) có ứng dụng quan trọng là:", o: ["Làm nhiên liệu hàn cắt kim loại (đèn xì oxygen-acetylene)", "Làm nước hoa", "Làm thuốc trừ sâu", "Làm thực phẩm"], c: 0, e: "C2H2 cháy tỏa nhiệt rất lớn (3000 độ C) dùng để hàn cắt kim loại." },
+    { q: "Benzene (C6H6) có cấu tạo mạch vòng gì đặc biệt?", o: ["Vòng 3 cạnh", "Vòng 6 cạnh đều với 3 liên kết đôi xen kẽ 3 liên kết đơn", "Vòng xoắn ốc", "Mạch hở"], c: 1, e: "Cấu tạo vòng benzen bền vững (nhân thơm)." },
+    { q: "Dầu mỏ là hỗn hợp tự nhiên của:", o: ["Nhiều loại Hydrocarbon", "Nước và đất", "Than đá và khí", "Acid và Base"], c: 0, e: "Dầu mỏ là hỗn hợp phức tạp gồm nhiều loại hydrocarbon và lượng nhỏ tạp chất." },
+    { q: "Khí thiên nhiên có thành phần chính là:", o: ["Ethylene", "Methane (95%)", "Hydrogen", "Acetylene"], c: 1, e: "Thành phần chính là Methane (CH4)." },
+    { q: "Độ rượu là gì?", o: ["Số gam rượu trong 100g dung dịch", "Số ml rượu nguyên chất trong 100ml hỗn hợp rượu với nước", "Khối lượng riêng của rượu", "Nhiệt độ sôi của rượu"], c: 1, e: "Độ rượu = (V rượu nguyên chất / V dung dịch) * 100." },
+    { q: "Công thức hóa học của rượu Etylic (Ethanol) là:", o: ["CH3OH", "C2H5OH", "CH3COOH", "C6H12O6"], c: 1, e: "Ethanol: C2H5OH." },
+    { q: "Giấm ăn là dung dịch của chất nào?", o: ["Ethanol", "Acetic acid (CH3COOH) nồng độ 2-5%", "Hydrochloric acid", "Sodium chloride"], c: 1, e: "Giấm ăn chứa acid acetic." },
+    { q: "Phản ứng giữa Acid axetic và Rượu etylic gọi là phản ứng:", o: ["Xà phòng hóa", "Trùng hợp", "Ester hóa", "Thủy phân"], c: 2, e: "Acid + Alcohol -> Ester + Nước (xúc tác H2SO4 đặc, nhiệt độ)." },
+,
+    // --- CHƯƠNG 7: CHẤT BÉO & CARBOHYDRATE (GLUXIT) ---
+    { q: "Chất béo (Lipid) là hỗn hợp nhiều ester của glycerol với:", o: ["Các acid vô cơ", "Các acid béo", "Các alcohol khác", "Các muối khoáng"], c: 1, e: "Chất béo là triester của glycerol và acid béo." },
+    { q: "Phản ứng thủy phân chất béo trong môi trường kiềm được gọi là phản ứng gì?", o: ["Phản ứng ester hóa", "Phản ứng xà phòng hóa", "Phản ứng tráng gương", "Phản ứng trùng hợp"], c: 1, e: "Thủy phân chất béo trong dung dịch kiềm (như NaOH) tạo ra muối của acid béo (xà phòng) và glycerol." },
+    { q: "Glucose có công thức phân tử là:", o: ["$C_{12}H_{22}O_{11}$", "$C_6H_{12}O_6$", "$CH_3COOH$", "$(C_6H_{10}O_5)_n$"], c: 1, e: "Glucose là đường đơn, công thức $C_6H_{12}O_6$." },
+    { q: "Phản ứng đặc trưng dùng để nhận biết Glucose là:", o: ["Phản ứng với quỳ tím", "Phản ứng tráng gương (với dung dịch $AgNO_3/NH_3$)", "Phản ứng với dung dịch Bromine", "Phản ứng cháy"], c: 1, e: "Glucose có nhóm aldehyde (-CHO) nên tham gia phản ứng tráng bạc (sinh ra Ag kim loại)." },
+    { q: "Saccharose (đường mía) có công thức phân tử là:", o: ["$C_6H_{12}O_6$", "$C_{12}H_{22}O_{11}$", "$C_2H_5OH$", "$CH_4$"], c: 1, e: "Saccharose là đường đôi, có nhiều trong mía, củ cải đường." },
+    { q: "Khi thủy phân hoàn toàn Saccharose, sản phẩm thu được là:", o: ["Chỉ có Glucose", "Chỉ có Fructose", "1 phân tử Glucose và 1 phân tử Fructose", "Acid acetic"], c: 2, e: "Saccharose được cấu tạo từ 1 gốc Glucose và 1 gốc Fructose." },
+    { q: "Tinh bột và Cellulose đều có công thức chung là:", o: ["$C_6H_{12}O_6$", "$(C_6H_{10}O_5)_n$", "$C_{12}H_{22}O_{11}$", "$CH_2O$"], c: 1, e: "Cả hai đều là polysaccharide với công thức $(C_6H_{10}O_5)_n$, nhưng giá trị n khác nhau." },
+    { q: "Để nhận biết hồ tinh bột, ta dùng thuốc thử nào?", o: ["Dung dịch Iodine (Iot)", "Quỳ tím", "Dung dịch kiềm", "Dung dịch Acid"], c: 0, e: "Iodine tác dụng với hồ tinh bột tạo ra màu xanh tím đặc trưng." },
+    { q: "Trong cơ thể người, Cellulose có vai trò gì?", o: ["Cung cấp năng lượng chính", "Là chất xơ giúp tiêu hóa tốt hơn, không bị tiêu hóa để tạo năng lượng", "Xây dựng cơ bắp", "Tạo ra mỡ dự trữ"], c: 1, e: "Cơ thể người không có enzyme tiêu hóa Cellulose, nó đóng vai trò là chất xơ." },
+    { q: "Quá trình quang hợp của cây xanh tạo ra khí nào và chất hữu cơ nào?", o: ["Khí CO2 và Tinh bột", "Khí O2 và Tinh bột (Glucose)", "Khí N2 và Protein", "Khí H2 và Cellulose"], c: 1, e: "$6CO_2 + 6H_2O \\xrightarrow{as, dl} C_6H_{12}O_6 + 6O_2$." },
+    { q: "Protein là hợp chất cao phân tử được cấu tạo từ các đơn phân là:", o: ["Glucose", "Acid béo", "Amino acid", "Nucleotide"], c: 2, e: "Protein (chất đạm) là chuỗi polypeptide do nhiều amino acid liên kết với nhau." },
+    { q: "Khi đun nóng dung dịch lòng trắng trứng, hiện tượng xảy ra là:", o: ["Đông tụ", "Tan ra", "Bay hơi", "Đổi màu xanh"], c: 0, e: "Protein bị đông tụ khi đun nóng hoặc gặp axit/bazơ mạnh (hiện tượng luộc trứng)." },
+    { q: "Khi đốt cháy Protein (ví dụ như tóc, len lông cừu) sẽ có mùi gì đặc trưng?", o: ["Mùi hắc của nhựa", "Mùi khét (như tóc cháy)", "Mùi thơm trái cây", "Không mùi"], c: 1, e: "Protein chứa Nitơ nên khi cháy có mùi khét đặc trưng." },
+    
+    // --- CHƯƠNG 8: POLYMER & VẬT LIỆU ---
+    { q: "Polymer là những chất có khối lượng phân tử:", o: ["Rất nhỏ", "Rất lớn", "Trung bình", "Bằng 0"], c: 1, e: "Polymer là những chất có phân tử khối rất lớn do nhiều mắt xích liên kết với nhau." },
+    { q: "Chất dẻo PE (Polyethylene) được điều chế từ trùng hợp chất nào?", o: ["Methane", "Ethylene ($C_2H_4$)", "Acetylene", "Benzene"], c: 1, e: "$nCH_2=CH_2 \\xrightarrow{t^o, P, xt} (-CH_2-CH_2-)_n$." },
+    { q: "PVC là viết tắt của loại nhựa nào?", o: ["Polyvinyl chloride", "Polyvinyl carbon", "Polyethylene", "Polypropylene"], c: 0, e: "PVC (Polyvinyl chloride) dùng làm ống nước, vỏ dây điện." },
+    { q: "Cao su thiên nhiên có nguồn gốc từ đâu?", o: ["Dầu mỏ", "Than đá", "Mủ cây cao su", "Nhựa thông"], c: 2, e: "Cao su thiên nhiên lấy từ mủ cây cao su ($Hevea brasiliensis$)." },
+    { q: "Lưu hóa cao su là quá trình thêm chất nào vào cao su để tăng tính đàn hồi và chịu nhiệt?", o: ["Carbon", "Sulfur (Lưu huỳnh)", "Nitrogen", "Oxygen"], c: 1, e: "Cầu nối Sulfur giúp các mạch cao su liên kết mạng lưới không gian, bền và đàn hồi hơn." },
+    { q: "Tơ nilon-6,6 thuộc loại tơ nào?", o: ["Tơ thiên nhiên", "Tơ nhân tạo (bán tổng hợp)", "Tơ tổng hợp", "Tơ tằm"], c: 2, e: "Tơ nilon-6,6 được chế tạo hoàn toàn bằng con đường hóa học (tổng hợp)." },
+    { q: "Tơ Visco (làm từ Cellulose gỗ) thuộc loại tơ nào?", o: ["Tơ thiên nhiên", "Tơ nhân tạo (bán tổng hợp)", "Tơ tổng hợp", "Tơ nhựa"], c: 1, e: "Tơ nhân tạo (hay bán tổng hợp) có nguồn gốc thiên nhiên nhưng được chế biến thêm bằng hóa học." },
+    { q: "Vật liệu Composite là gì?", o: ["Là vật liệu gồm nhiều vật liệu khác nhau kết hợp lại để có tính chất vượt trội", "Là nhựa nguyên chất", "Là kim loại nguyên chất", "Là gỗ ép"], c: 0, e: "Composite gồm chất nền (nhựa) và chất độn (sợi thủy tinh, sợi carbon...) giúp tăng độ bền." },
+    { q: "Rác thải nhựa khó phân hủy gây ra vấn đề gì?", o: ["Làm đất tơi xốp", "Ô nhiễm trắng", "Tăng O2 trong không khí", "Làm thức ăn cho cá"], c: 1, e: "Ô nhiễm môi trường do rác thải nhựa gọi là 'Ô nhiễm trắng'." },
+    { q: "Để giảm thiểu rác thải nhựa, hành động nào sau đây là đúng đắn?", o: ["Dùng sản phẩm nhựa một lần", "Vứt nhựa xuống biển", "Tăng cường tái chế và sử dụng vật liệu thân thiện môi trường", "Đốt nhựa ngoài trời"], c: 2, e: "3R: Reduce (Giảm thiểu), Reuse (Tái sử dụng), Recycle (Tái chế)." },
+    { q: "Xi măng khi trộn với nước và cát tạo thành:", o: ["Bê tông", "Vữa xây dựng", "Thủy tinh", "Gốm"], c: 1, e: "Xi măng + Cát + Nước = Vữa. Xi măng + Cát + Đá + Nước = Bê tông." },
+    { q: "Thủy tinh thường có thành phần chính là:", o: ["$Na_2SiO_3$ và $CaSiO_3$", "$NaCl$", "$CaCO_3$", "$Al_2O_3$"], c: 0, e: "Thủy tinh loại thường là hỗn hợp của Sodium silicate và Calcium silicate." },
+
+    // --- CHUYỂN TIẾP: NĂNG LƯỢNG & TÀI NGUYÊN (Lý - Hóa tích hợp) ---
+    { q: "Nguồn năng lượng nào sau đây là năng lượng hóa thạch?", o: ["Năng lượng mặt trời", "Dầu mỏ, Than đá, Khí đốt", "Năng lượng gió", "Năng lượng thủy triều"], c: 1, e: "Năng lượng hóa thạch hình thành từ xác sinh vật qua hàng triệu năm, là nguồn năng lượng không tái tạo." },
+    { q: "Ưu điểm của năng lượng tái tạo (gió, mặt trời) là:", o: ["Giá thành rất rẻ", "Không bao giờ cạn kiệt và ít gây ô nhiễm", "Dễ dàng lưu trữ", "Hiệu suất cao hơn hạt nhân"], c: 1, e: "Năng lượng tái tạo là vô tận và thân thiện với môi trường." },
+    { q: "Quá trình chưng cất dầu mỏ để thu được xăng, dầu hỏa, dầu diesel dựa trên tính chất gì?", o: ["Nhiệt độ sôi khác nhau", "Khối lượng riêng khác nhau", "Độ tan khác nhau", "Tính chất hóa học khác nhau"], c: 0, e: "Chưng cất phân đoạn dựa vào sự khác nhau về nhiệt độ sôi của các thành phần trong dầu thô." },
+    { q: "Xăng E5 là xăng sinh học, chứa 5% là chất gì?", o: ["Methanol", "Ethanol ($C_2H_5OH$)", "Nước", "Dầu ăn"], c: 1, e: "Xăng E5 gồm 95% xăng A92 và 5% Ethanol (Cồn sinh học)." },
+    { q: "Biogas (Khí sinh học) được sản xuất từ quá trình nào?", o: ["Chưng cất dầu mỏ", "Lên men chất thải hữu cơ (phân gia súc, rác)", "Quang hợp", "Điện phân nước"], c: 1, e: "Biogas chủ yếu là Methane ($CH_4$) sinh ra từ sự phân hủy kị khí chất thải hữu cơ." },
+    { q: "Tại sao không nên dùng nước để dập tắt đám cháy xăng dầu?", o: ["Vì nước làm xăng cháy to hơn", "Vì xăng nhẹ hơn nước, nổi lên trên và tiếp tục cháy lan", "Vì nước tác dụng với xăng", "Vì nước bốc hơi nhanh"], c: 1, e: "Xăng nhẹ hơn nước và không tan trong nước." },
+    { q: "Để dập tắt đám cháy xăng dầu nhỏ, ta nên dùng:", o: ["Nước", "Cát hoặc chăn chiên tẩm nước, bình chữa cháy", "Quạt gió", "Thổi bằng miệng"], c: 1, e: "Cát hoặc chăn ướt giúp ngăn cách oxy với đám cháy." },
+    { q: "Chu trình Carbon trong tự nhiên liên quan mật thiết đến hai quá trình nào?", o: ["Quang hợp và Hô hấp", "Bay hơi và Ngưng tụ", "Nóng chảy và Đông đặc", "Ăn mòn và Bảo vệ"], c: 0, e: "Quang hợp lấy CO2, Hô hấp/Đốt cháy thải ra CO2." },
+    { q: "Mưa acid chủ yếu do các khí thải nào gây ra?", o: ["$CO_2$ và $O_2$", "$SO_2$ và $NO_x$", "$H_2$ và $N_2$", "$CH_4$ và $NH_3$"], c: 1, e: "SO2 và NOx từ khí thải công nghiệp/xe cộ kết hợp với nước mưa tạo ra H2SO4 và HNO3." },
+    { q: "Tác hại của mưa acid là:", o: ["Làm cây cối xanh tốt", "Phá hủy công trình xây dựng, làm chua đất, chết cây cối", "Làm sạch không khí", "Tăng lượng cá trong hồ"], c: 1, e: "Mưa acid ăn mòn đá vôi, kim loại và gây hại cho hệ sinh thái." },
+    { q: "Hiệu suất của một máy cơ đơn giản luôn:", o: ["Lớn hơn 100%", "Bằng 100%", "Nhỏ hơn 100%", "Bằng 0"], c: 2, e: "Do ma sát, luôn có hao phí năng lượng nên hiệu suất thực tế luôn < 100%." },
+    { q: "Định luật bảo toàn năng lượng phát biểu:", o: ["Năng lượng tự sinh ra và tự mất đi", "Năng lượng không tự sinh ra, không tự mất đi, chỉ chuyển từ dạng này sang dạng khác", "Năng lượng luôn tăng dần", "Năng lượng luôn giảm dần"], c: 1, e: "Năng lượng chỉ chuyển hóa từ dạng này sang dạng khác hoặc truyền từ vật này sang vật khác." },
+    { q: "Trong nhà máy thủy điện, sự chuyển hóa năng lượng diễn ra theo thứ tự:", o: ["Thế năng -> Động năng -> Điện năng", "Điện năng -> Thế năng -> Động năng", "Nhiệt năng -> Động năng -> Điện năng", "Hóa năng -> Nhiệt năng -> Điện năng"], c: 0, e: "Nước trên cao (Thế năng) -> Nước chảy làm quay tuabin (Động năng) -> Máy phát điện (Điện năng)." },
+    { q: "Trong nhà máy nhiệt điện, nhiên liệu được đốt cháy để chuyển hóa:", o: ["Hóa năng -> Nhiệt năng -> Cơ năng -> Điện năng", "Thế năng -> Điện năng", "Điện năng -> Nhiệt năng", "Cơ năng -> Hóa năng"], c: 0, e: "Đốt than (Hóa năng) -> Hơi nước (Nhiệt) -> Tuabin quay (Cơ) -> Điện." },
+    { q: "Pin mặt trời chuyển hóa trực tiếp:", o: ["Quang năng thành Nhiệt năng", "Quang năng thành Điện năng", "Nhiệt năng thành Điện năng", "Hóa năng thành Điện năng"], c: 1, e: "Pin quang điện (Solar cell) biến đổi trực tiếp ánh sáng thành dòng điện." },
+    { q: "Đơn vị đo lượng điện năng tiêu thụ trong gia đình là kWh. 1 kWh tương đương với công suất 1000W sử dụng trong:", o: ["1 giây", "1 phút", "1 giờ", "1 ngày"], c: 2, e: "kiloWatt-hour: 1000 Watt trong 1 giờ." },
+    { q: "Biện pháp nào giúp tiết kiệm điện năng?", o: ["Bật đèn khi trời sáng", "Sử dụng đèn sợi đốt thay vì đèn LED", "Tắt các thiết bị điện khi không sử dụng", "Mở cửa tủ lạnh thường xuyên"], c: 2, e: "Tắt khi không dùng là biện pháp cơ bản nhất." },
+    { q: "Nhãn năng lượng dán trên thiết bị điện càng nhiều sao (tối đa 5 sao) chứng tỏ:", o: ["Thiết bị càng tốn điện", "Thiết bị càng tiết kiệm điện", "Thiết bị càng đắt tiền", "Thiết bị càng to"], c: 1, e: "Càng nhiều sao hiệu suất năng lượng càng cao (tiết kiệm điện)." },
+    { q: "Trong phản ứng phân hạch hạt nhân (điện hạt nhân), năng lượng sinh ra từ:", o: ["Việc đốt cháy Uranium", "Sự phá vỡ hạt nhân nguyên tử nặng thành các hạt nhân nhẹ hơn", "Phản ứng hóa học thông thường", "Sự kết hợp các hạt nhân nhẹ"], c: 1, e: "Phân hạch là vỡ hạt nhân nặng (Uranium, Plutonium). Nhiệt hạch là gộp hạt nhân nhẹ." },
+    { q: "Loại bóng đèn nào có hiệu suất phát quang cao nhất và tiết kiệm điện nhất hiện nay?", o: ["Đèn sợi đốt", "Đèn Huỳnh quang", "Đèn Compact", "Đèn LED"], c: 3, e: "Đèn LED chuyển hóa phần lớn điện năng thành quang năng, ít tỏa nhiệt." },
+    { q: "Cấu tạo của một pin điện hóa đơn giản gồm:", o: ["Hai cực cùng chất liệu nhúng trong dung dịch điện ly", "Hai cực khác chất liệu nhúng trong dung dịch điện ly", "Một dây dẫn nối 2 đầu", "Một cục nam châm"], c: 1, e: "Cần 2 kim loại khác nhau (VD: Zn, Cu) trong dung dịch điện ly (VD: H2SO4) để tạo ra sự chênh lệch điện thế." },
+    { q: "Acquy chì (dùng trong xe máy, ô tô) là loại pin:", o: ["Dùng một lần rồi bỏ", "Pin nhiên liệu", "Pin sạc (có thể nạp lại điện)", "Pin mặt trời"], c: 2, e: "Acquy là nguồn điện thứ cấp, có thể sạc lại." },
+    { q: "Dòng điện trong kim loại là dòng chuyển dời có hướng của:", o: ["Các ion dương", "Các ion âm", "Các electron tự do", "Các nguyên tử"], c: 2, e: "Bản chất dòng điện trong kim loại là dòng electron tự do dịch chuyển ngược chiều điện trường." },
+    { q: "Chất điện môi là gì?", o: ["Chất dẫn điện tốt", "Chất cách điện", "Chất bán dẫn", "Chất siêu dẫn"], c: 1, e: "Điện môi là môi trường cách điện (như không khí khô, dầu biến thế, nhựa...)." },
+    { q: "Khi cọ xát thanh thủy tinh vào lụa, thanh thủy tinh nhiễm điện dương vì:", o: ["Nó nhận thêm proton", "Nó mất bớt electron", "Nó nhận thêm electron", "Nó mất bớt neutron"], c: 1, e: "Mất bớt electron (mang điện âm) thì vật sẽ nhiễm điện dương." },
+,
+    // --- CHUYÊN ĐỀ SÂU HÓA HỌC: PHÂN BÓN & VÔ CƠ ---
+    { q: "Phân bón hóa học dùng để làm gì?", o: ["Cung cấp các nguyên tố dinh dưỡng cho cây trồng", "Tiêu diệt sâu bệnh", "Làm đất cứng hơn", "Tạo màu xanh cho lá cây nhân tạo"], c: 0, e: "Phân bón cung cấp các nguyên tố đa lượng (N, P, K), trung lượng và vi lượng cho cây." },
+    { q: "Phân đạm cung cấp nguyên tố dinh dưỡng nào cho cây?", o: ["Phosphorus (P)", "Nitrogen (N)", "Potassium (K)", "Calcium (Ca)"], c: 1, e: "Phân đạm (Nitrogen) kích thích quá trình sinh trưởng, giúp cây ra nhiều lá, cành." },
+    { q: "Phân lân cung cấp nguyên tố nào cho cây?", o: ["Nitrogen (N)", "Phosphorus (P)", "Potassium (K)", "Sulfur (S)"], c: 1, e: "Phân lân (Phosphorus) kích thích sự phát triển của rễ, ra hoa, làm hạt." },
+    { q: "Phân Kali (Potassium) có tác dụng gì chủ yếu?", o: ["Giúp cây tăng khả năng chịu hạn, chịu rét, chống sâu bệnh", "Giúp cây ra nhiều lá", "Giúp cây quang hợp", "Làm đất tơi xốp"], c: 0, e: "Kali giúp cây cứng cáp, tăng khả năng chống chịu với điều kiện bất lợi." },
+    { q: "Phân NPK là loại phân bón gì?", o: ["Phân đơn", "Phân hỗn hợp (phân phức hợp)", "Phân vi lượng", "Phân hữu cơ"], c: 1, e: "Phân NPK chứa cả 3 nguyên tố dinh dưỡng chính là Đạm (N), Lân (P) và Kali (K)." },
+    { q: "Ure $(NH_2)_2CO$ là loại phân đạm có đặc điểm:", o: ["Hàm lượng Nitrogen cao nhất", "Hàm lượng Nitrogen thấp nhất", "Khó tan trong nước", "Làm chua đất mạnh"], c: 0, e: "Ure là loại phân đạm phổ biến nhất vì có tỉ lệ %N rất cao (khoảng 46%)." },
+    { q: "Loại phân bón nào sau đây không nên bón chung với vôi (CaO)?", o: ["Phân lân", "Phân đạm amoni ($NH_4^+$)", "Phân Kali", "Phân hữu cơ"], c: 1, e: "Phân đạm amoni tác dụng với vôi (kiềm) sẽ giải phóng khí NH3, làm mất đạm: $NH_4^+ + OH^- \\to NH_3 + H_2O$." },
+    { q: "Dung dịch Ca(OH)2 (nước vôi trong) để lâu trong không khí bị đục là do:", o: ["Tác dụng với O2", "Tác dụng với CO2 tạo kết tủa CaCO3", "Tác dụng với hơi nước", "Tác dụng với N2"], c: 1, e: "$Ca(OH)_2 + CO_2 \\to CaCO_3 (kết tủa trắng) + H_2O$." },
+    { q: "Để khử độ chua của đất trồng (do đất chứa nhiều acid), người nông dân thường dùng:", o: ["Muối ăn (NaCl)", "Vôi sống (CaO) hoặc vôi tôi", "Phân đạm", "Nước lã"], c: 1, e: "Vôi có tính kiềm (base) sẽ trung hòa axit trong đất." },
+    { q: "Oxide nào sau đây được dùng làm chất hút ẩm trong phòng thí nghiệm?", o: ["$CaO$ (Vôi sống)", "$Fe_2O_3$", "$CuO$", "$CO_2$"], c: 0, e: "CaO tác dụng mãnh liệt với nước nên được dùng để làm khô các chất khí (trừ khí có tính acid)." },
+    { q: "Phản ứng giữa $BaCl_2$ và $H_2SO_4$ sinh ra kết tủa màu gì?", o: ["Màu xanh lam", "Màu đỏ nâu", "Màu trắng", "Màu vàng"], c: 2, e: "$BaCl_2 + H_2SO_4 \\to BaSO_4 (trắng) + 2HCl$." },
+    { q: "Muối ăn (NaCl) có vai trò quan trọng nào ngoài làm gia vị?", o: ["Sản xuất khí Chlorine, Sodium hydroxide, nước Javel", "Làm phân bón", "Làm thuốc nổ", "Làm chất dẻo"], c: 0, e: "Điện phân dung dịch NaCl là phương pháp chính để sản xuất Cl2, H2 và NaOH." },
+    { q: "Kim loại nào sau đây được điều chế bằng phương pháp điện phân nóng chảy muối chloride?", o: ["Cu", "Fe", "Ag", "Na"], c: 3, e: "Các kim loại mạnh (như Na, K, Ca...) phải điều chế bằng cách điện phân nóng chảy hợp chất của chúng." },
+    { q: "Để làm sạch khí $O_2$ có lẫn tạp chất $CO_2$ và $SO_2$, ta dẫn hỗn hợp khí qua:", o: ["Dung dịch HCl", "Dung dịch nước vôi trong dư", "Nước", "Dung dịch muối ăn"], c: 1, e: "$CO_2$ và $SO_2$ là acidic oxide nên bị dung dịch kiềm (nước vôi trong) giữ lại, $O_2$ đi qua." },
+    { q: "Dãy chất nào sau đây đều tác dụng được với dung dịch HCl?", o: ["CuO, Fe, NaOH", "Cu, Fe, NaOH", "CuO, Ag, NaCl", "S, Fe, Ca(OH)2"], c: 0, e: "CuO (basic oxide), Fe (kim loại trước H), NaOH (base) đều tác dụng với HCl." },
+
+    // --- CHUYÊN ĐỀ SÂU VẬT LÝ: ĐIỆN TỪ & MẠCH ĐIỆN ---
+    { q: "Khi đặt hai nam châm lại gần nhau, hiện tượng xảy ra là:", o: ["Luôn hút nhau", "Luôn đẩy nhau", "Hút nhau nếu khác cực, đẩy nhau nếu cùng cực", "Không có tương tác"], c: 2, e: "Nguyên lý tương tác từ: Cùng cực đẩy nhau, khác cực hút nhau." },
+    { q: "Từ trường không tồn tại xung quanh:", o: ["Nam châm", "Dòng điện", "Trái Đất", "Điện tích đứng yên"], c: 3, e: "Từ trường chỉ tồn tại xung quanh nam châm hoặc dòng điện (điện tích chuyển động)." },
+    { q: "Trong quy tắc bàn tay trái, lòng bàn tay hứng đường sức từ, chiều từ cổ tay đến ngón giữa chỉ:", o: ["Chiều lực điện từ", "Chiều dòng điện", "Chiều chuyển động của dây", "Cực Bắc nam châm"], c: 1, e: "Chiều từ cổ tay đến ngón giữa chỉ chiều dòng điện chạy qua dây dẫn." },
+    { q: "Một đoạn dây dẫn thẳng có dòng điện chạy qua đặt trong từ trường đều. Lực điện từ tác dụng lên dây bằng 0 khi:", o: ["Dây đặt vuông góc với đường sức từ", "Dây đặt song song với đường sức từ", "Dây đặt tạo góc 30 độ", "Dây đặt tạo góc 60 độ"], c: 1, e: "Khi dây dẫn song song với đường sức từ, không có lực điện từ tác dụng lên dây." },
+    { q: "Dòng điện xoay chiều xuất hiện trong cuộn dây dẫn kín khi:", o: ["Cho nam châm quay trước cuộn dây", "Cho cuộn dây quay trong từ trường", "Liên tục đóng ngắt dòng điện trong nam châm điện đặt gần cuộn dây", "Cả 3 trường hợp trên"], c: 3, e: "Cả 3 trường hợp đều làm số đường sức từ xuyên qua tiết diện cuộn dây biến thiên liên tục." },
+    { q: "Máy phát điện xoay chiều có cấu tạo chính gồm:", o: ["Nam châm và Pin", "Nam châm và Cuộn dây dẫn", "Cuộn dây và Bóng đèn", "Nam châm và Công tắc"], c: 1, e: "Hai bộ phận chính là Stato và Roto (Nam châm và Cuộn dây)." },
+    { q: "Roto trong máy phát điện xoay chiều là bộ phận:", o: ["Đứng yên", "Quay", "Dẫn điện ra ngoài", "Tạo vỏ máy"], c: 1, e: "Roto là bộ phận quay, Stato là bộ phận đứng yên." },
+    { q: "Nếu tăng hiệu điện thế ở hai đầu đường dây tải điện lên 10 lần thì công suất hao phí sẽ:", o: ["Tăng 10 lần", "Giảm 10 lần", "Giảm 100 lần", "Tăng 100 lần"], c: 2, e: "$P_{hp} = R.P^2 / U^2$. $U$ tăng 10 thì $U^2$ tăng 100, nên $P_{hp}$ giảm 100 lần." },
+    { q: "Tại sao không thể dùng dòng điện một chiều không đổi để chạy máy biến thế?", o: ["Vì dòng một chiều quá mạnh", "Vì dòng một chiều không tạo ra từ trường biến thiên", "Vì máy biến thế chỉ thích dòng điện nhỏ", "Vì gây cháy máy"], c: 1, e: "Máy biến thế hoạt động dựa trên cảm ứng điện từ, cần từ trường biến thiên (do dòng xoay chiều tạo ra)." },
+    { q: "Khi tia sáng truyền từ nước sang không khí, điều nào sau đây có thể xảy ra?", o: ["Góc khúc xạ nhỏ hơn góc tới", "Luôn có tia khúc xạ", "Có thể xảy ra phản xạ toàn phần", "Ánh sáng đổi màu"], c: 2, e: "Khi truyền từ môi trường chiết quang hơn (nước) sang kém hơn (không khí), nếu $i > i_{gh}$ sẽ có phản xạ toàn phần." },
+    { q: "Thấu kính phân kì luôn cho ảnh ảo nằm ở đâu?", o: ["Ngoài khoảng tiêu cự", "Trong khoảng tiêu cự", "Tại vô cực", "Sau lưng thấu kính"], c: 1, e: "Ảnh của TKPK luôn là ảnh ảo, cùng chiều và nằm trong khoảng tiêu cự ($d' < f$)." },
+    { q: "Vật AB đặt vuông góc với trục chính của thấu kính hội tụ có tiêu cự f, cách thấu kính khoảng d = 2f. Ảnh A'B' có đặc điểm:", o: ["Ảnh thật, ngược chiều, bằng vật", "Ảnh thật, ngược chiều, lớn gấp đôi vật", "Ảnh thật, ngược chiều, nhỏ hơn vật", "Ảnh ảo, lớn hơn vật"], c: 0, e: "Trường hợp đặc biệt: Khi d = 2f thì d' = 2f, ảnh thật, ngược chiều và cao bằng vật." },
+    { q: "Mắt tốt khi nhìn vật ở rất xa (vô cực) thì:", o: ["Thủy tinh thể phồng tối đa", "Thủy tinh thể dẹt nhất (tiêu cự lớn nhất)", "Mắt phải điều tiết mạnh", "Ảnh hiện trước màng lưới"], c: 1, e: "Khi nhìn xa vô cực, mắt không phải điều tiết, cơ vòng giãn, thủy tinh thể dẹt nhất." },
+    { q: "Điểm cực viễn ($C_v$) của mắt cận thị nằm ở đâu?", o: ["Ở vô cực", "Ở rất gần mắt", "Ở một khoảng hữu hạn trước mắt", "Sau gáy"], c: 2, e: "Người cận thị không nhìn được xa, điểm cực viễn cách mắt một khoảng hữu hạn (vài mét hoặc vài chục cm)." },
+    { q: "Kính lúp có ghi 5x thì tiêu cự của nó là:", o: ["5 cm", "10 cm", "25 cm", "50 cm"], c: 0, e: "$G = 25/f \\Rightarrow 5 = 25/f \\Rightarrow f = 5cm$." },
+    
+    // --- CÂU HỎI THỰC TẾ & ỨNG DỤNG TỔNG HỢP ---
+    { q: "Tại sao vào mùa đông, mặc nhiều áo mỏng ấm hơn mặc một áo dày?", o: ["Vì áo mỏng đẹp hơn", "Vì giữa các lớp áo có các lớp không khí cách nhiệt tốt", "Vì áo dày nặng nề", "Vì áo mỏng bó sát người"], c: 1, e: "Không khí là chất dẫn nhiệt kém (cách nhiệt tốt). Các lớp không khí giữa các áo giúp giữ nhiệt cơ thể." },
+    { q: "Tại sao nồi xoong thường làm bằng kim loại, còn bát đĩa thường làm bằng sứ?", o: ["Kim loại dẫn nhiệt tốt để nấu, sứ dẫn nhiệt kém để cầm không nóng", "Kim loại rẻ hơn sứ", "Sứ đẹp hơn kim loại", "Kim loại nhẹ hơn sứ"], c: 0, e: "Ứng dụng tính dẫn nhiệt: Kim loại dẫn nhiệt tốt, Sứ/Gỗ/Nhựa dẫn nhiệt kém." },
+    { q: "Khi nung đá vôi ($CaCO_3$) ở nhiệt độ cao, khối lượng chất rắn thu được giảm đi vì:", o: ["Đá vôi bay hơi", "Có khí $CO_2$ thoát ra", "Có khí $O_2$ thoát ra", "Đá vôi bị co lại"], c: 1, e: "$CaCO_3 \\xrightarrow{t^o} CaO + CO_2 \\uparrow$. Khí thoát ra làm khối lượng giảm." },
+    { q: "Vì sao không nên dùng xô chậu nhôm để đựng vôi, nước vôi tôi hoặc vữa xây dựng?", o: ["Vì nhôm tác dụng với kiềm trong vôi bị ăn mòn", "Vì nhôm quá dẻo", "Vì nhôm làm vôi bị khô", "Vì nhôm quá nặng"], c: 0, e: "Nhôm là kim loại lưỡng tính, bị hòa tan trong dung dịch kiềm ($Ca(OH)_2$)." },
+    { q: "Nhiên liệu nào sau đây được coi là nhiên liệu sạch (tương lai)?", o: ["Than đá", "Dầu mỏ", "Hydrogen ($H_2$)", "Củi gỗ"], c: 2, e: "Khi đốt Hydrogen chỉ sinh ra nước ($H_2O$), không sinh khí thải độc hại hay CO2." },
+    { q: "Màu sắc của các vật dưới ánh sáng trắng là do:", o: ["Vật tự phát ra màu đó", "Vật hấp thụ màu đó", "Vật tán sắc ánh sáng", "Vật phản xạ ánh sáng màu đó và hấp thụ các màu khác"], c: 3, e: "Vật màu đỏ vì nó phản xạ ánh sáng đỏ và hấp thụ các màu khác." },
+    { q: "Trộn ánh sáng màu Đỏ với ánh sáng màu Lục sẽ được ánh sáng màu gì?", o: ["Màu Tím", "Màu Vàng", "Màu Xanh lam", "Màu Trắng"], c: 1, e: "Theo nguyên lý trộn màu ánh sáng: Đỏ + Lục = Vàng." },
+    { q: "Pin quả chanh (dùng chanh, kẽm, đồng) tạo ra điện năng từ năng lượng nào?", o: ["Nhiệt năng", "Quang năng", "Hóa năng", "Cơ năng"], c: 2, e: "Phản ứng hóa học giữa axit trong chanh và các điện cực kim loại sinh ra dòng điện." },
+    { q: "Thiết bị nào sau đây KHÔNG hoạt động dựa trên tác dụng từ của dòng điện?", o: ["Bàn là điện (bàn ủi)", "Loa điện", "Chuông điện", "Cần cẩu điện"], c: 0, e: "Bàn là hoạt động dựa trên tác dụng nhiệt (tỏa nhiệt của điện trở)." },
+    { q: "Trong các cách mắc bóng đèn sau, cách nào đèn sáng bình thường? (Đèn ghi 6V-3W, Nguồn 6V)", o: ["Mắc nối tiếp 2 đèn vào nguồn", "Mắc song song 2 đèn vào nguồn", "Mắc 1 đèn nối tiếp với điện trở lớn", "Mắc thế nào cũng sáng"], c: 1, e: "Mắc song song thì $U_{den} = U_{nguon} = 6V$, đèn sáng đúng định mức." },
+    { q: "Vàng tây là hợp kim của Vàng với:", o: ["Sắt và Chì", "Đồng và Bạc", "Nhôm và Kẽm", "Thủy ngân"], c: 1, e: "Vàng tây thường là hợp kim Au-Ag-Cu để tăng độ cứng và giảm giá thành." },
+    { q: "Nước đá khô (dùng tạo khói sân khấu) là chất nào ở trạng thái rắn?", o: ["Nước $H_2O$", "$CO_2$ rắn", "$N_2$ lỏng", "$SO_2$ rắn"], c: 1, e: "Nước đá khô là $CO_2$ ở trạng thái rắn, thăng hoa tạo thành khí lạnh gây ngưng tụ hơi nước tạo sương mù." },
+    { q: "Khí gas dùng trong sinh hoạt (LPG) chủ yếu gồm:", o: ["Methane và Ethane", "Propane và Butane", "Hydrogen và Oxygen", "Acetylene"], c: 1, e: "Gas bình thường là hỗn hợp Propane ($C_3H_8$) và Butane ($C_4H_{10}$) được nén lỏng." },
+    { q: "Vì sao dao làm bằng thép sắc bén hơn dao làm bằng sắt nguyên chất?", o: ["Vì thép cứng hơn sắt", "Vì thép mềm hơn sắt", "Vì thép nhẹ hơn sắt", "Vì thép đẹp hơn"], c: 0, e: "Thép là hợp kim Fe-C nên cứng hơn sắt nguyên chất." },
+    { q: "Hiện tượng 'Cầu chì bị nổ' (đứt dây chì) xảy ra khi:", o: ["Hiệu điện thế giảm đột ngột", "Cường độ dòng điện tăng quá mức cho phép", "Mất điện", "Bật công tắc"], c: 1, e: "Khi dòng điện quá lớn (do đoản mạch hoặc quá tải), nhiệt lượng tỏa ra lớn làm dây chì nóng chảy, ngắt mạch." },
+,
+    // --- TỔNG HỢP KIẾN THỨC & ỨNG DỤNG THỰC TẾ ---
+    { q: "Tại sao khi đun nước, ta không nên đổ nước thật đầy ấm?", o: ["Vì tốn nước", "Vì nước nở ra khi nóng lên sẽ tràn ra ngoài", "Vì ấm sẽ bị nứt", "Vì nước sẽ không sôi được"], c: 1, e: "Chất lỏng nở ra khi nóng lên. Nếu đổ đầy, nước nở ra sẽ tràn gây nguy hiểm." },
+    { q: "Trên vỏ một biến trở có ghi $50\\Omega - 2.5A$. Con số 2.5A cho biết:", o: ["Cường độ dòng điện định mức tối đa", "Cường độ dòng điện tối thiểu", "Cường độ dòng điện trung bình", "Hiệu điện thế định mức"], c: 0, e: "Biến trở chịu được dòng điện tối đa là 2.5A, nếu vượt quá sẽ bị cháy." },
+    { q: "Để mạ bạc cho một chiếc nhẫn đồng, ta phải làm thế nào?", o: ["Nhẫn nối cực âm, dung dịch muối bạc", "Nhẫn nối cực dương, dung dịch muối đồng", "Nhẫn nối cực âm, dung dịch muối đồng", "Nhẫn nối cực dương, dung dịch muối bạc"], c: 0, e: "Trong bình điện phân: Vật cần mạ (nhẫn) gắn cực âm (Cathode), kim loại mạ (Bạc) làm cực dương (Anode), dung dịch chứa muối Bạc." },
+    { q: "Aptomat (CB) trong gia đình tự động ngắt điện khi:", o: ["Điện áp quá thấp", "Dòng điện quá tải hoặc ngắn mạch", "Trời mưa", "Tắt đèn"], c: 1, e: "Aptomat bảo vệ mạch điện khỏi quá tải và ngắn mạch." },
+    { q: "Khi tia sáng truyền từ không khí vào khối thủy tinh, tia khúc xạ sẽ:", o: ["Lệch xa pháp tuyến hơn tia tới", "Lệch lại gần pháp tuyến hơn tia tới", "Trùng với pháp tuyến", "Biến mất"], c: 1, e: "Thủy tinh chiết quang hơn không khí ($n_{tt} > 1$) nên $r < i$ (lệch gần pháp tuyến)." },
+    { q: "Ảnh của một vật tạo bởi gương phẳng có tính chất:", o: ["Ảnh thật, hứng được trên màn", "Ảnh ảo, lớn bằng vật", "Ảnh ảo, nhỏ hơn vật", "Ảnh thật, ngược chiều"], c: 1, e: "Gương phẳng luôn cho ảnh ảo, lớn bằng vật và đối xứng qua gương." },
+    { q: "Tại sao các xe chở xăng dầu thường có một sợi xích sắt thả lê xuống mặt đường?", o: ["Để tạo ra tiếng kêu báo hiệu", "Để giữ thăng bằng", "Để dẫn điện tích tĩnh điện xuống đất, chống cháy nổ", "Để phanh xe khi cần"], c: 2, e: "Khi xe chạy, xăng cọ xát với bồn chứa sinh ra tĩnh điện. Xích sắt giúp trung hòa điện tích xuống đất." },
+    { q: "Chất nào sau đây làm quỳ tím hóa đỏ?", o: ["Giấm ăn", "Nước vôi trong", "Nước muối", "Nước đường"], c: 0, e: "Giấm ăn chứa Acid Acetic nên làm quỳ tím hóa đỏ." },
+    { q: "Khi bị kiến hoặc ong đốt (nọc độc chứa acid formic), nên bôi chất nào để giảm đau?", o: ["Giấm", "Chanh", "Vôi tôi hoặc xà phòng", "Nước muối đậm đặc"], c: 2, e: "Cần chất có tính kiềm (Vôi, xà phòng) để trung hòa acid trong nọc độc." },
+    { q: "Khí Biogas dùng để đun nấu chủ yếu chứa khí Methane. Công thức là:", o: ["$CH_4$", "$C_2H_4$", "$CO$", "$H_2$"], c: 0, e: "Methane ($CH_4$)."},
+    { q: "Cồn 90 độ có nghĩa là:", o: ["Cồn sôi ở 90 độ C", "Trong 100ml dung dịch cồn có 90ml ethanol nguyên chất", "Dung dịch nặng 90g", "Cồn có nhiệt độ 90 độ C"], c: 1, e: "Độ cồn là % thể tích của Ethanol trong dung dịch." },
+    { q: "Phản ứng thủy phân Cellulose trong dạ dày động vật ăn cỏ (trâu, bò) nhờ enzyme tạo ra:", o: ["Glucose", "Saccharose", "Fructose", "Tinh bột"], c: 0, e: "Cellulose thủy phân tạo ra Glucose cung cấp năng lượng." },
+    { q: "Loại đường nào thường gọi là 'Đường huyết' (có trong máu người)?", o: ["Saccharose", "Glucose", "Fructose", "Maltose"], c: 1, e: "Glucose luôn có trong máu người với nồng độ ổn định (khoảng 0.1%)." },
+    { q: "Kim loại nào dùng làm dây tóc bóng đèn vì nhiệt độ nóng chảy cao?", o: ["Sắt (Fe)", "Đồng (Cu)", "Vonfram (W)", "Bạc (Ag)"], c: 2, e: "Vonfram nóng chảy ở hơn $3000^oC$." },
+    { q: "Hợp chất hữu cơ nào là thành phần chính của xà phòng?", o: ["Muối Sodium/Potassium của acid béo", "Acid béo tự do", "Glycerol", "Ester"], c: 0, e: "Muối Na/K của acid béo (R-COONa) là thành phần chính của xà phòng." },
+    { q: "Hiện tượng 'Hiệu ứng nhà kính' làm Trái Đất nóng lên liên quan chủ yếu đến khí:", o: ["$O_2$", "$N_2$", "$CO_2$", "$Cl_2$"], c: 2, e: "$CO_2$ hấp thụ bức xạ nhiệt từ mặt đất và giữ lại trong bầu khí quyển." },
+    { q: "Trong bảng tuần hoàn, các nguyên tố khí hiếm (nhóm VIIIA) có đặc điểm:", o: ["Hoạt động hóa học rất mạnh", "Rất trơ, khó tham gia phản ứng hóa học", "Dễ cháy", "Dễ tan trong nước"], c: 1, e: "Khí hiếm (He, Ne, Ar...) có lớp vỏ electron bền vững nên trơ về mặt hóa học." },
+    { q: "Kim loại kiềm (nhóm IA) như Na, K được bảo quản bằng cách:", o: ["Ngâm trong nước", "Ngâm trong dầu hỏa", "Để ngoài không khí", "Chôn xuống đất"], c: 1, e: "Na, K tác dụng mãnh liệt với nước và Oxi nên phải ngâm trong dầu hỏa để cách ly." },
+    { q: "Đơn vị của điện năng tiêu thụ trong hệ SI là:", o: ["Watt (W)", "Joule (J)", "Volt (V)", "Ampe (A)"], c: 1, e: "Trong hệ SI, năng lượng đo bằng Joule. (kWh là đơn vị thương mại)." },
+    { q: "Công thức liên hệ giữa bước sóng $\\lambda$, vận tốc $v$ và tần số $f$ là:", o: ["$\\lambda = v.f$", "$\\lambda = v/f$", "$v = \\lambda / f$", "$f = v.\\lambda$"], c: 1, e: "Quãng đường = Vận tốc x Thời gian $\\Rightarrow \\lambda = v.T = v/f$." },
+    { q: "Thấu kính hội tụ được dùng để chế tạo:", o: ["Kính lúp, Vật kính máy ảnh", "Kính cận", "Gương xe máy", "Kính râm"], c: 0, e: "TKHT dùng làm kính lúp, vật kính máy ảnh, kính viễn vọng..." },
+    { q: "Khi nhìn một vật màu đỏ qua tấm kính lọc màu xanh, ta thấy vật có màu:", o: ["Đỏ", "Xanh", "Gần như đen", "Trắng"], c: 2, e: "Kính xanh chắn ánh sáng đỏ, không có ánh sáng truyền vào mắt nên thấy tối đen." },
+    { q: "Cường độ dòng điện chạy qua cơ thể người ở mức nào có thể gây nguy hiểm chết người?", o: ["Vài mA (miliAmpe)", "Trên 100 mA (0.1 A)", "1000 A", "Dưới 0.001 mA"], c: 1, e: "Dòng điện trên 0.1A đi qua cơ thể làm tim ngừng đập." },
+    { q: "Điện trở của dây dẫn tăng lên khi:", o: ["Chiều dài giảm", "Tiết diện tăng", "Nhiệt độ tăng (với kim loại)", "Nhiệt độ giảm"], c: 2, e: "Với dây kim loại, nhiệt độ tăng làm các ion dao động mạnh cản trở e, làm R tăng." },
+    { q: "Kim cương và Than chì đều cấu tạo từ nguyên tố Carbon nhưng tính chất khác hẳn nhau vì:", o: ["Cấu trúc tinh thể (cách sắp xếp nguyên tử) khác nhau", "Số neutron khác nhau", "Kim cương có lẫn vàng", "Than chì có lẫn sắt"], c: 0, e: "Do cấu trúc mạng tinh thể khác nhau (thù hình)." },
+    { q: "Nước đá (rắn) nhẹ hơn nước lỏng vì:", o: ["Cấu trúc tinh thể rỗng hơn", "Khối lượng giảm đi", "Nước đá không có trọng lượng", "Nước đá chứa nhiều khí"], c: 0, e: "Khi đông đặc, các phân tử nước sắp xếp tạo các khoảng trống, làm thể tích tăng, khối lượng riêng giảm." },
+    { q: "Nam châm điện mạnh hay yếu phụ thuộc vào:", o: ["Cường độ dòng điện và số vòng dây", "Chiều dài dây dẫn", "Màu sắc dây dẫn", "Vỏ cách điện"], c: 0, e: "Tăng I hoặc tăng số vòng dây N thì từ trường mạnh lên." },
+    { q: "Hiện tượng cầu vồng là kết quả của sự:", o: ["Phản xạ ánh sáng", "Tán sắc ánh sáng", "Hấp thụ ánh sáng", "Giao thoa ánh sáng"], c: 1, e: "Ánh sáng mặt trời bị lăng kính (giọt nước) phân tích thành 7 màu." },
+    { q: "Trong các nguồn sáng sau, nguồn nào phát ra ánh sáng trắng?", o: ["Đèn LED đỏ", "Mặt trời", "Đèn Laze xanh", "Đèn đường (Natri) vàng"], c: 1, e: "Ánh sáng mặt trời là ánh sáng trắng (hỗn hợp nhiều màu)." },
+    { q: "Tác dụng nhiệt của dòng điện là CÓ ÍCH trong dụng cụ nào?", o: ["Quạt điện", "Máy bơm nước", "Nồi cơm điện", "Ti vi"], c: 2, e: "Nồi cơm điện dùng nhiệt để nấu chín cơm. Các thiết bị khác nhiệt là hao phí." },
+    { q: "Phản ứng nào sau đây là phản ứng tỏa nhiệt?", o: ["Nung đá vôi", "Đốt than", "Hòa tan muối ăn vào nước", "Phân hủy nước"], c: 1, e: "Phản ứng cháy (đốt than) luôn tỏa nhiệt lượng lớn." },
+    { q: "Để phân biệt 2 chất lỏng: Rượu Etylic (Cồn) và Benzen, ta dùng:", o: ["Nước", "Quỳ tím", "Dung dịch kiềm", "Kim loại Na"], c: 0, e: "Rượu tan vô hạn trong nước. Benzen không tan, nổi lên trên phân lớp." },
+    { q: "Polymer nào sau đây được dùng để tráng lên chảo chống dính (Teflon)?", o: ["PE", "PVC", "PVA", "PTFE (Poly tetra flo etilen)"], c: 3, e: "Teflon bền với nhiệt và hóa chất, hệ số ma sát rất nhỏ." },
+    { q: "Nguyên tắc hoạt động của Pin điện hóa:", o: ["Biến đổi Cơ năng thành Điện năng", "Biến đổi Hóa năng thành Điện năng", "Biến đổi Nhiệt năng thành Điện năng", "Biến đổi Quang năng thành Điện năng"], c: 1, e: "Phản ứng oxi hóa - khử trong pin sinh ra dòng điện." },
+    { q: "Trong động cơ 4 kỳ, kỳ nào sinh công?", o: ["Kỳ nạp", "Kỳ nén", "Kỳ nổ (sinh công)", "Kỳ xả"], c: 2, e: "Kỳ nổ: nhiên liệu cháy giãn nở sinh công đẩy piston." },
+    { q: "Để đo thể tích chất lỏng, ta dùng dụng cụ gì?", o: ["Cân", "Bình chia độ", "Thước kẻ", "Nhiệt kế"], c: 1, e: "Bình chia độ dùng đo thể tích." },
+    { q: "Khối lượng riêng của nước là bao nhiêu?", o: ["$1000 kg/m^3$", "$1 kg/m^3$", "$100 kg/m^3$", "$10000 kg/m^3$"], c: 0, e: "$D_{nuoc} \\approx 1000 kg/m^3$." },
+    { q: "Áp suất khí quyển tác dụng lên cơ thể người rất lớn nhưng ta không bị bẹp dúm vì:", o: ["Cơ thể người rất cứng", "Áp suất bên trong cơ thể cân bằng với áp suất bên ngoài", "Da người chịu lực tốt", "Áp suất khí quyển không tác dụng lên người"], c: 1, e: "Áp suất trong các khoang cơ thể cân bằng với bên ngoài." },
+    { q: "Đòn bẩy được ứng dụng trong dụng cụ nào?", o: ["Cái kéo", "Cầu thang", "Mặt phẳng nghiêng", "Ròng rọc"], c: 0, e: "Cái kéo là đòn bẩy loại 1." },
+    { q: "Âm thanh không truyền được trong môi trường nào?", o: ["Chất rắn", "Chất lỏng", "Chất khí", "Chân không"], c: 3, e: "Âm thanh là sóng cơ, cần môi trường vật chất để lan truyền." },
+    { q: "Vận tốc truyền âm lớn nhất trong môi trường nào?", o: ["Khí", "Lỏng", "Rắn", "Chân không"], c: 2, e: "$v_{ran} > v_{long} > v_{khi}$." },
+    { q: "Tiếng vang xảy ra khi:", o: ["Âm phản xạ đến tai cách âm trực tiếp ít nhất 1/15 giây", "Âm phản xạ đến cùng lúc với âm trực tiếp", "Không có âm phản xạ", "Nói quá to"], c: 0, e: "Để nghe thấy tiếng vang, âm phản xạ phải chậm hơn âm trực tiếp 1/15s." },
+    { q: "Một vật nhiễm điện âm khi:", o: ["Mất bớt electron", "Nhận thêm electron", "Mất bớt proton", "Nhận thêm proton"], c: 1, e: "Electron mang điện âm, nhận thêm e thì vật sẽ tích điện âm." },
+    { q: "Trong mạch điện mắc nối tiếp gồm các bóng đèn giống nhau, nếu một đèn bị cháy thì:", o: ["Các đèn còn lại sáng hơn", "Các đèn còn lại tắt hẳn", "Các đèn còn lại vẫn sáng bình thường", "Cầu chì sẽ nổ"], c: 1, e: "Mạch nối tiếp bị hở tại chỗ đèn cháy nên dòng điện ngắt hoàn toàn." },
+    { q: "Sự bay hơi của chất lỏng xảy ra ở:", o: ["Chỉ ở nhiệt độ sôi", "Bất kỳ nhiệt độ nào", "Chỉ khi trời nắng", "Chỉ khi có gió"], c: 1, e: "Bay hơi xảy ra ở mọi nhiệt độ trên mặt thoáng chất lỏng." },
+    { q: "Sự sôi khác sự bay hơi ở điểm nào?", o: ["Sự sôi chỉ xảy ra trên mặt thoáng", "Sự sôi xảy ra ở cả mặt thoáng và trong lòng chất lỏng ở nhiệt độ xác định", "Sự sôi xảy ra ở mọi nhiệt độ", "Không có gì khác"], c: 1, e: "Sôi là quá trình bay hơi đặc biệt xảy ra cả trong lòng chất lỏng." },
+    { q: "Kính tiềm vọng (dùng trong tàu ngầm) sử dụng:", o: ["Thấu kính hội tụ", "Thấu kính phân kì", "Gương phẳng (hoặc lăng kính phản xạ)", "Gương cầu lồi"], c: 2, e: "Hệ thống gương phẳng đặt nghiêng 45 độ để bẻ cong tia sáng." },
+    { q: "Tia UV (Tử ngoại) có tác dụng gì?", o: ["Làm ấm cơ thể", "Diệt khuẩn, tổng hợp vitamin D", "Thắp sáng", "Truyền tin vô tuyến"], c: 1, e: "Tia tử ngoại giúp diệt khuẩn và da tổng hợp vitamin D (nhưng nhiều quá gây hại da)." },
+    { q: "Trong phản ứng hóa học, hạt nào được bảo toàn?", o: ["Phân tử", "Nguyên tử", "Chất", "Thể tích"], c: 1, e: "Nguyên tử được bảo toàn (chỉ thay đổi liên kết giữa các nguyên tử)." },
+    { q: "Chúc mừng! Câu cuối cùng: Tên đầy đủ của môn học KHTN là gì?", o: ["Khoa học Tự nhiên", "Khoa học Thực nghiệm", "Khám phá Tự nhiên", "Khoa học Trái đất"], c: 0, e: "KHTN: Khoa Học Tự Nhiên. Chúc bạn Giáng Sinh Vui Vẻ!" }
+    ]; // KẾT THÚC DỮ LIỆU
+        
+
+    // ==========================================
+    // LOGIC GAME (KHÔNG CẦN CHỈNH SỬA)
+    // ==========================================
+    let currentIdx = 0;
+    let score = 0;
+    let isPlaying = false;
+    const bgMusic = document.getElementById('bg-music');
+
+    // Shuffle questions
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // Snow effect
+    setInterval(() => {
+        const snow = document.createElement('div');
+        snow.className = 'snowflake';
+        snow.innerText = '❄';
+        snow.style.left = Math.random() * 100 + 'vw';
+        snow.style.opacity = Math.random();
+        snow.style.fontSize = Math.random() * 20 + 10 + 'px';
+        snow.style.animationDuration = Math.random() * 3 + 2 + 's';
+        document.getElementById('snow-container').appendChild(snow);
+        setTimeout(() => snow.remove(), 5000);
+    }, 100);
+
+    function startGame() {
+        // Shuffle questions before start
+        shuffle(questionData); 
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        bgMusic.volume = 0.5;
+        bgMusic.play().catch(() => console.log("Click to play music"));
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentIdx >= questionData.length) {
+            endGame();
+            return;
+        }
+        
+        const q = questionData[currentIdx];
+        document.getElementById('progress').innerText = `Câu: ${currentIdx + 1}/${questionData.length}`;
+        document.getElementById('question').innerHTML = q.q;
+        
+        const optsDiv = document.getElementById('options');
+        optsDiv.innerHTML = '';
+        
+        q.o.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = opt;
+            btn.onclick = () => checkAnswer(idx, q.c, btn);
+            optsDiv.appendChild(btn);
+        });
+
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        // Render MathJax
+        if (window.MathJax) MathJax.typeset();
+    }
+
+    function checkAnswer(selected, correct, btn) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+        
+        if (selected === correct) {
+            btn.classList.add('correct');
+            score += 10; // Mỗi câu 10 điểm
+            document.getElementById('score').innerText = `Điểm: ${score}`;
+        } else {
+            btn.classList.add('wrong');
+            buttons[correct].classList.add('correct');
+        }
+
+        document.getElementById('explanation').innerHTML = `<strong>Giải thích:</strong> ${questionData[currentIdx].e}`;
+        document.getElementById('explanation').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'inline-block';
+        
+        if (window.MathJax) MathJax.typeset();
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function endGame() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('end-screen').style.display = 'flex';
+        document.getElementById('final-score').innerHTML = `Bạn đạt <strong>${score}</strong>/${questionData.length * 10} điểm!`;
+    }
+</script>
+</body>
+</html>
